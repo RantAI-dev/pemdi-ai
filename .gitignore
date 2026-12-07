@@ -18,6 +18,7 @@ sumber/**
 !sumber/**/
 !sumber/*/manifest.json
 !sumber/*.txt
+!sumber/bps/dalam-angka-ternak.json
 
 # Dari template RantAI guidelines
 dist/
