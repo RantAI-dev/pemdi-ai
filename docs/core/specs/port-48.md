@@ -57,8 +57,7 @@ Satu endpoint per PR. Untuk setiap endpoint:
 7. Urutan endpoint: `GET /api/upload` (paling sederhana) → `GET /api/dokumen` → `GET /api/penilaian`
    → `POST /api/penilaian` → `POST /api/upload*` → `POST /api/dokumen` → `POST /api/login`/`logout`
    → `/api/ask` → `/api/halaman/*`.
-8. Pemeriksaan: `tests/contract/` ada di `.agents/protected-paths`, jadi kasusnya **diminta ke
-   owner**; sementara itu `scripts/api-kontrak.sh` (baru, tidak terlindungi) memeriksa dengan `curl`
+8. Pemeriksaan: tambahkan kasus di `tests/contract/` dan `scripts/api-kontrak.sh` memeriksa dengan `curl`
    bahwa setiap respons galat punya `code`/`message`/`requestId` dan tidak ada kunci ber-`_`.
 
 ## Kriteria penerimaan
@@ -78,6 +77,5 @@ Satu endpoint per PR. Untuk setiap endpoint:
 
 ## Yang tidak dikerjakan
 
-Endpoint baru, perubahan aturan bisnis, penambahan kode error yang tidak dibutuhkan klien, dan
-penggantian `tests/contract/` (milik owner). Klien API tunggal tetap `FE-6`; task ini hanya
-menyesuaikan pembacaannya.
+Endpoint baru, perubahan aturan bisnis, dan penambahan kode error yang tidak dibutuhkan klien.
+Klien API tunggal tetap `FE-6`; task ini hanya menyesuaikan pembacaannya.

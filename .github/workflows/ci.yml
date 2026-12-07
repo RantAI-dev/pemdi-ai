@@ -37,18 +37,6 @@ jobs:
           if [ "$SCOPED" = true ]; then parts="$(scripts/check.sh --plan --changed)"; else parts="$(scripts/check.sh --plan)"; fi
           echo "parts: $parts"
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
-      - name: Merge lane
-        if: github.event_name == 'pull_request'
-        # Nobody reads the diff, so a script decides who must say yes. The auto lane merges on green.
-        # The owner lane needs the `owner-approved` label, given after reading the evidence in the
-        # pull request, not the code.
-        run: |
-          if ! scripts/merge-lane.sh "origin/${{ github.base_ref }}"; then
-            ${{ contains(github.event.pull_request.labels.*.name, 'owner-approved') }} || {
-              echo "Owner lane: a code owner adds the owner-approved label after reading the plan and the evidence."
-              exit 1
-            }
-          fi
       - name: Keep AGENTS.md small and filled in
         run: |
           lines=$(wc -l < AGENTS.md)

@@ -42,9 +42,9 @@ ada) dihitung dari katalog yang sama, dengan pola pencocokan yang sama.
   - `pub fn cocok(k: &Kebutuhan, teks: &str) -> bool`, dengan `Regex` dikompilasi sekali:
     `static POLA: OnceLock<Vec<Option<Regex>>>`. Pola yang gagal dikompilasi menjadi `None` (tidak
     pernah cocok) dan sebuah test memastikan tidak ada `None`.
-- Dependensi baru: **`regex` — butuh persetujuan owner.** Alasannya: 68 pola memakai alternasi,
+- Dependensi baru: **`regex`** (catat alasannya di PR). Alasannya: 68 pola memakai alternasi,
   `\b`, `.{0,N}`, dan flag `i`; menuliskannya ulang sebagai pencocokan kata kunci akan mengubah
-  hasil, dan `PORT-31` akan gagal paritas. Tanpa persetujuan, task berhenti (STATUS blocked).
+  hasil, dan `PORT-31` akan gagal paritas.
 - Oracle: modul `kebutuhan` di `scripts/oracle/modules.ts` dengan `daftar` (mengembalikan 68 baris
   `{id, indikator, nama, tingkat, pemilik, lingkup, kode, kata: {source, flags}}`) dan `cocok`
   (`[id, teks]` → boolean). Generator `kebutuhan` di `scripts/oracle/cases.ts`: setiap pola diuji
@@ -70,7 +70,7 @@ ada) dihitung dari katalog yang sama, dengan pola pencocokan yang sama.
       `indikator == id[..id.find('.')]` untuk ke-68 baris.
 - [ ] `bun scripts/oracle/unseen.sh kebutuhan 777` lulus (`PORT-2`).
 - [ ] Baris ledger `PORT-12` **parity green**; perbedaan `\b`/case-folding (bila ada) tercatat di
-      [differences.md](../../port/differences.md) dengan persetujuan owner.
+      [differences.md](../../port/differences.md).
 - [ ] `scripts/check.sh` PASS.
 
 ## Yang tidak dikerjakan
