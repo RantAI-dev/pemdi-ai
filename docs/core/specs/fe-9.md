@@ -72,8 +72,7 @@ di satu berkas.
 
 ### Test
 
-`src/components/ui.test.tsx` tidak dipakai: repo ini belum punya React Testing Library dan
-menambah dependensi butuh persetujuan owner. Bukti untuk primitive tampilan adalah tangkapan layar,
+`src/components/ui.test.tsx` tidak dipakai: repo ini belum punya React Testing Library. Bukti untuk primitive tampilan adalah tangkapan layar,
 ditambah satu test murni bila ada logika: `Baris` tidak punya logika, `KepalaHalaman` hanya
 memutuskan baris "Kab. …". Bila keputusan itu diekstrak ke `subjudulDari(sub)`, uji fungsi itu di
 `src/components/ui.test.ts` (tanpa render).
@@ -88,12 +87,11 @@ memutuskan baris "Kab. …". Bila keputusan itu diekstrak ke `subjudulDari(sub)`
       `next build`) untuk enam halaman: `/kebutuhan`, `/penilaian`, `/dokumen`, `/opd`,
       `/dashboard-pemdi/makro` (tab Laporan), `/dashboard-pemdi/spm`. Header, (i), angka ringkas,
       dan tombol aksi harus di posisi yang sama; nilai panjang pada tabel laporan tetap rata kanan.
-- [ ] `scripts/check.sh` PASS; bila `ts-lint` turun, `scripts/ratchet.sh --update` di PR yang sama
-      (lock protected, sebutkan persetujuan owner).
+- [ ] `scripts/check.sh` PASS; bila `ts-lint` turun, `scripts/ratchet.sh --update` di PR yang sama.
 
 ## Yang tidak dikerjakan
 
-- Menambah React Testing Library atau Playwright: dependensi baru, butuh persetujuan owner.
+- Menambah React Testing Library atau Playwright: di luar lingkup task ini.
   Bukti visual tetap tangkapan layar.
 - Menyatukan `InfoTip` (`src/components/viz.tsx`) dan `Tip` (`src/components/viz.tsx`): keduanya
   beda maksud (tooltip ikon vs tooltip grafik); bukan duplikasi.

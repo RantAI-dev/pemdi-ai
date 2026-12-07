@@ -58,7 +58,7 @@ perubahannya terbaca di diff.
 
 **Tipe `bun:test`.** `tsc` hari ini menolak `import { test } from "bun:test"` (TS2307, dicoba
 planner 2026-11-25), karena `@types/bun` belum ada. Tambahkan `@types/bun` sebagai devDependency
-(butuh persetujuan owner, tulis di PR) dan masukkan ke `compilerOptions.types` bila perlu; tanpa
+(catat alasannya di PR) dan masukkan ke `compilerOptions.types` bila perlu; tanpa
 itu test pertama membuat gate merah. Sejak 2026-11-25 `scripts/check.sh` menjalankan `bun test`
 begitu ada berkas `*.test.ts` dan **gagal bila test gagal** (bug lama `|| true` sudah diperbaiki).
 
