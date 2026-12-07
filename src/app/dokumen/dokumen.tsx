@@ -6,35 +6,11 @@ import { Button, Notice } from "@/components/ui";
 import { BatangH, Panel, Tip } from "@/components/viz";
 import { Cari, Chip, Corong, KepalaHalaman, kelasField, Pil, Pilihan } from "@/components/viz-bukti";
 import { cn, fmtInt } from "@/lib/utils";
+import { apiGet, apiPost } from "@/api/client";
+import type { DaftarDokumen as State, Dokumen as Dok, HasilProses } from "@/contracts/dokumen";
+import type { HasilUnggah, Ingest, Preview, PreviewIngest } from "@/contracts/unggah";
 
-type Ai = {
-  status: "selesai" | "gagal";
-  error?: string;
-  jenis_dokumen: string;
-  judul: string;
-  ringkasan: string;
-  tahun: string;
-  temuan: { indikator: number; pernyataan: string; tingkat: number; kutipan: string }[];
-  metrik: { nama: string; nilai: string; satuan: string; periode: string }[];
-  kebutuhan: string[];
-};
-type Dok = { id: string; opd: string; nama: string; jenis: string; ukuran_kb: number; sumber: string; diunggah: string; karakter: number; metode: "teks" | "ocr" | ""; ai?: Ai };
-type State = {
-  dokumen: Dok[];
-  antrean: { aktif: string | null; sedang: string[]; menunggu: number; selesai: number; total: number; llm: boolean };
-  estimasi: boolean;
-  sinkron: { state: "idle" | "running" | "failed"; error?: string };
-};
-type Preview = { columns: string[]; rows: string[][]; using: { sheet?: string } };
 type Tabel = { id: string; nama: string; preview: Preview; sheets: string[]; sheet: string; table: string };
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  const json = await res.json().catch(() => ({ error: `Server menjawab ${res.status}.` }));
-  if (!res.ok) throw new Error(json.error ?? `Server menjawab ${res.status}.`);
-  return json as T;
-}
-const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const tahap = (d: Dok, aktif: string[]) => (aktif.includes(d.id) ? "diproses" : d.karakter <= 80 ? "tanpa" : d.ai?.status === "selesai" ? "selesai" : d.ai?.status === "gagal" ? "gagal" : "menunggu");
 
@@ -62,7 +38,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
 
   const refresh = React.useCallback(async () => {
     try {
-      setState(await api<State>("/api/dokumen"));
+      setState(await apiGet<State>("/api/dokumen"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat.");
     }
@@ -86,7 +62,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
         const form = new FormData();
         form.append("file", file);
         form.append("opd", pemilik);
-        const r = await api<{ kind: string; dok?: Dok & { antre: boolean }; upload?: { id: string; originalFilename: string }; preview?: Preview; sheets?: string[]; suggestedTable?: string }>("/api/upload", { method: "POST", body: form });
+        const r = await apiPost<HasilUnggah>("/api/upload", form);
         if (r.kind === "tabel" && r.upload && r.preview) {
           setTabel({ id: r.upload.id, nama: r.upload.originalFilename, preview: r.preview, sheets: r.sheets ?? [], sheet: r.preview.using.sheet ?? "", table: r.suggestedTable ?? "" });
         } else if (r.dok) {
@@ -110,7 +86,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
   async function proses(ids: string[] | "semua", ulang = false) {
     setError("");
     try {
-      const r = await api<{ diantrekan: number }>("/api/dokumen", post({ ids, ulang }));
+      const r = await apiPost<HasilProses>("/api/dokumen", { ids, ulang });
       setPesan(r.diantrekan ? `${r.diantrekan} dokumen masuk antrean AI.` : "Tidak ada dokumen yang perlu diproses.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
@@ -122,7 +98,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
     if (!tabel) return;
     setBusy("Memuat tabel ke lakehouse…");
     try {
-      const r = await api<{ table: string }>("/api/upload/ingest", post({ id: tabel.id, sheet: tabel.sheet || undefined, table: tabel.table }));
+      const r = await apiPost<Ingest>("/api/upload/ingest", { id: tabel.id, sheet: tabel.sheet || undefined, table: tabel.table });
       setPesan(`Tabel ${r.table} sedang dimuat ke lakehouse; dalam sekitar satu menit bisa ditanyakan di AI Tubaba.`);
       setTabel(null);
     } catch (e) {
@@ -412,7 +388,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
                   value={tabel.sheet}
                   onChange={async (e) => {
                     const sheet = e.target.value;
-                    const r = await api<{ preview: Preview }>("/api/upload/ingest", post({ id: tabel.id, sheet, dryRun: true }));
+                    const r = await apiPost<PreviewIngest>("/api/upload/ingest", { id: tabel.id, sheet, dryRun: true });
                     setTabel({ ...tabel, sheet, preview: r.preview });
                   }}
                 >

@@ -7,24 +7,8 @@ import { InfoTip, Panel, Tip } from "@/components/viz";
 import { Chip, KepalaHalaman, WARNA_STATUS } from "@/components/viz-bukti";
 import { hitungIndeks, type Aspek, type Indikator, type KriteriaIndikator, type Predikat } from "@/data/pemdi";
 import { cn, fmtDec } from "@/lib/utils";
-
-type Nilai = { indikator_no: number; nilai: number; penjelasan: string; penilai: "AI" | "Manual"; diperbarui: string };
-type Temuan = { pernyataan: string; tingkat: number; kutipan: string };
-type Bukti = {
-  jawaban: { opd: string; kode: string; jenis: string; pertanyaan: string; jawaban: string }[];
-  berkas: { id: string; opd: string; nama: string; jenis: string; terbaca: boolean; dibacaAi: boolean; ringkasan: string; temuan: Temuan[] }[];
-};
-type Butuh = { id: string; nama: string; status: "terpenuhi" | "sebagian" | "perlu_dicek" | "belum_ada"; pemilik: string; tingkat: number; lingkup: string; diminta: string[]; belum: string[]; bukti: { id: string; nama: string; opd: string }[] };
-type Sync = { state: "idle" | "running" | "failed"; error?: string };
-type State = { penilaian: Nilai[]; bukti: Bukti | null; buktiError?: string; kebutuhan?: Butuh[]; sync: Sync; llm: boolean };
-type Usulan = { nilai: number; penjelasan: string; kekurangan: string[]; dasar: { temuan: number; jawaban: number; kebutuhanBelum: number } };
-
-async function api<T>(url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const json = await res.json().catch(() => ({ error: `Server menjawab ${res.status}.` }));
-  if (!res.ok) throw new Error(json.error ?? `Server menjawab ${res.status}.`);
-  return json as T;
-}
+import { apiGet, apiPost } from "@/api/client";
+import type { DataPenilaian as State, HasilNilai, UsulanAi as Usulan } from "@/contracts/penilaian";
 
 /** "…\n\nBelum ada bukti untuk: a; b." -> the explanation and the list of gaps. */
 function pisah(penjelasan: string): { isi: string; kurang: string[] } {
@@ -121,7 +105,7 @@ export function Penilaian({ awal, aspek, indikator, kriteria, predikat }: { awal
     setError("");
     setEdit(false);
     setLihat(null);
-    api<State>(`/api/penilaian?i=${no}`)
+    apiGet<State>(`/api/penilaian?i=${no}`)
       .then((s) => {
         if (!live) return;
         setState(s);
@@ -151,7 +135,7 @@ export function Penilaian({ awal, aspek, indikator, kriteria, predikat }: { awal
     setBusy("simpan");
     setError("");
     try {
-      const r = await api<{ penilaian: Nilai[]; sync: Sync }>("/api/penilaian", { indikator_no: no, nilai: hapus ? null : angka, penjelasan: form.penjelasan, penilai: form.penilai });
+      const r = await apiPost<HasilNilai>("/api/penilaian", { indikator_no: no, nilai: hapus ? null : angka, penjelasan: form.penjelasan, penilai: form.penilai });
       setState((s) => (s ? { ...s, penilaian: r.penilaian, sync: r.sync } : s));
       if (hapus) setForm({ nilai: "", penjelasan: "", penilai: "Manual" });
       setEdit(hapus);
@@ -166,7 +150,7 @@ export function Penilaian({ awal, aspek, indikator, kriteria, predikat }: { awal
     setBusy("ai");
     setError("");
     try {
-      setUsulan(await api<Usulan>("/api/penilaian/ai", { indikator_no: no }));
+      setUsulan(await apiPost<Usulan>("/api/penilaian/ai", { indikator_no: no }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "AI gagal.");
     }

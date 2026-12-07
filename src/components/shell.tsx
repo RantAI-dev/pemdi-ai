@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { LogOut, Building2, ClipboardCheck, Database, FileStack, LayoutDashboard, LayoutGrid, ListChecks, MessagesSquare, Moon, Sparkles, Sun, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { apiPost } from "@/api/client";
+import type { Keluar } from "@/contracts/masuk";
 import { TAMPIL_PROSN } from "@/lib/fitur";
 
 type Item = { href: string; label: string; icon: typeof LayoutDashboard; sub?: { href: string; label: string }[] };
@@ -163,7 +165,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             type="button"
             aria-label="Keluar"
             title="Keluar"
-            onClick={() => fetch("/api/logout", { method: "POST" }).finally(() => window.location.assign("/login"))}
+            onClick={() => apiPost<Keluar>("/api/logout", {}).catch(() => undefined).finally(() => window.location.assign("/login"))}
             className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
           >
             <LogOut className="size-4" />

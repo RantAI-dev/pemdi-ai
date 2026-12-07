@@ -7,6 +7,8 @@ import { Tip } from "@/components/viz";
 import { ArrowUp, BarChart3, Check, ChevronDown, Copy, Database, Download, History, Plus, RefreshCw, Square, Table2, Trash2, X } from "lucide-react";
 import { AutoChart, HBar } from "@/components/charts";
 import { cn } from "@/lib/utils";
+import { ApiError, apiPost, apiStream } from "@/api/client";
+import type { EventTanya, JawabanTanya, Row, Saran } from "@/contracts/tanya";
 
 /**
  * AI Tubaba: one conversation with the lakehouse copilot, laid out the way
@@ -17,13 +19,18 @@ import { cn } from "@/lib/utils";
  * answer so it can be checked.
  */
 
-type Row = Record<string, unknown>;
 type Result = { columns: string[]; rows: Row[] };
 type Step = { label: string; done: boolean };
 type Turn =
   | { role: "user"; content: string }
   | { role: "assistant"; content: string; sql?: string | null; result?: Result; error?: boolean; steps?: Step[]; saran?: string[]; pending?: boolean; detik?: number };
 type Sesi = { id: string; judul: string; pada: string; turns: Turn[] };
+
+/** A stream cut before the answer keeps its old wording; any other failure shows the client's message. */
+function pesanGagal(e: unknown) {
+  if (e instanceof ApiError && e.code === "upstream_failed" && !e.legacyMessage) return "Kopilot berhenti sebelum menjawab.";
+  return e instanceof Error ? e.message : "Gagal.";
+}
 
 const KEY = "pemdi-tanya-sesi-v2";
 const HISTORY_KEY = "pemdi-tanya-riwayat";
@@ -356,47 +363,43 @@ export function Tanya() {
     abort.current = new AbortController();
     const step = (label: string) => patch((t) => ({ ...t, steps: [...(t.steps ?? []).map((s) => ({ ...s, done: true })), { label, done: false }] }));
     try {
-      const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: history.filter((t) => !(t.role === "assistant" && t.error)).map((t) => ({ role: t.role, content: t.content })) }),
-        signal: abort.current.signal,
-      });
-      if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `Server menjawab ${res.status}.`);
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      let final: { answer: string; sql: string | null; columns: string[]; rows: Row[] } | null = null;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let nl: number;
-        while ((nl = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, nl).trim();
-          buf = buf.slice(nl + 1);
-          if (!line) continue;
-          const ev = JSON.parse(line);
-          if (ev.type === "status") step(LABEL[ev.phase] ?? "Bekerja");
-          else if (ev.type === "tool") step(LABEL[ev.tool] ?? `Memakai ${ev.tool}`);
-          else if (ev.type === "delta") patch((t) => ({ ...t, content: t.content + ev.text }));
-          else if (ev.type === "error") throw new Error(ev.error);
-          else if (ev.type === "done") final = ev;
-        }
-      }
-      if (!final) throw new Error("Kopilot berhenti sebelum menjawab.");
-      const f = final;
+      const jawaban: JawabanTanya[] = [];
+      const messages = history.filter((t) => !(t.role === "assistant" && t.error)).map((t) => ({ role: t.role, content: t.content }));
+      await apiStream<EventTanya>(
+        "/api/ask",
+        { messages },
+        (ev) => {
+          switch (ev.type) {
+            case "status":
+              step(LABEL[ev.phase] ?? "Bekerja");
+              break;
+            case "tool":
+              step(LABEL[ev.tool] ?? `Memakai ${ev.tool}`);
+              break;
+            case "delta":
+              patch((t) => ({ ...t, content: t.content + ev.text }));
+              break;
+            case "done":
+              jawaban.push(ev);
+              break;
+            case "ping":
+              break;
+          }
+        },
+        { signal: abort.current.signal },
+      );
+      // apiStream resolves only after a done line, so there is one.
+      const f = jawaban[0];
       patch((t) => ({ ...t, pending: false, content: f.answer || t.content, sql: f.sql, result: f.sql ? { columns: f.columns, rows: f.rows } : undefined, steps: (t.steps ?? []).map((s) => ({ ...s, done: true })), detik: Math.round((Date.now() - mulai) / 1000) }));
       // Follow-up ideas arrive after the answer and never block it.
-      fetch("/api/ask/saran", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q, answer: f.answer }) })
-        .then((r) => r.json())
-        .then((r: { saran?: string[] }) => {
+      apiPost<Saran>("/api/ask/saran", { question: q, answer: f.answer })
+        .then((r) => {
           if (r.saran?.length) patch((t) => ({ ...t, saran: r.saran }));
         })
         .catch(() => undefined);
     } catch (e) {
       const stopped = e instanceof DOMException && e.name === "AbortError";
-      patch((t) => ({ ...t, pending: false, error: !stopped, content: stopped ? t.content || "Dihentikan." : e instanceof Error ? e.message : "Gagal.", steps: (t.steps ?? []).map((s) => ({ ...s, done: true })) }));
+      patch((t) => ({ ...t, pending: false, error: !stopped, content: stopped ? t.content || "Dihentikan." : pesanGagal(e), steps: (t.steps ?? []).map((s) => ({ ...s, done: true })) }));
     } finally {
       setBusy(false);
       abort.current = null;
