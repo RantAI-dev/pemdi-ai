@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { Tip } from "@/components/viz";
 import { ArrowUp, BarChart3, Check, ChevronDown, Copy, Database, Download, History, Plus, RefreshCw, Square, Table2, Trash2, X } from "lucide-react";
 import { AutoChart, HBar } from "@/components/charts";
+import { chartOf } from "@/lib/tanya-grafik";
 import { cn } from "@/lib/utils";
 
 /**
@@ -52,17 +53,6 @@ const nf = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 function salam(): string {
   const h = new Date().getHours();
   return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam";
-}
-
-function chartOf(r: Result) {
-  if (r.rows.length < 2 || r.rows.length > 40 || r.columns.length < 2) return null;
-  const numeric = r.columns.filter((c) => r.rows.every((row) => isNum(row[c])));
-  const labelCol = r.columns.find((c) => !numeric.includes(c)) ?? r.columns[0];
-  // A numbering column ("no", "indikator_no") is an identifier, not a measure.
-  const valueCol = numeric.filter((c) => c !== labelCol && !/(^|_)(no|id|nomor)$/i.test(c)).pop() ?? numeric.find((c) => c !== labelCol);
-  if (!valueCol) return null;
-  const labels = r.rows.map((row) => String(row[labelCol] ?? ""));
-  return { labels, values: r.rows.map((row) => Number(row[valueCol])), name: valueCol, time: labels.every((l) => /^\d{4}(-\d{2})?(-\d{2})?$/.test(l)) };
 }
 
 function csvOf(r: Result) {
