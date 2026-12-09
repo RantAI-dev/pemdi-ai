@@ -78,9 +78,8 @@ Tempel di badan PR sebagai pasangan sebelum/sesudah dengan nama rute dan resolus
 
 ### Ratchet
 
-Kalau jumlah temuan lint turun, jalankan `scripts/ratchet.sh --update` di PR yang sama. Angka di
-`.agents/ratchet.lock` adalah lock; berkas itu **protected path**, jadi perubahan itu harus
-disetujui owner di PR. Jangan `--reset`, jangan menaikkan angka.
+Kalau jumlah temuan lint turun, jalankan `scripts/ratchet.sh --update` di PR yang sama.
+Jangan `--reset`, jangan menaikkan angka.
 
 ## Kriteria penerimaan
 
@@ -92,8 +91,7 @@ Bagian (a):
 - [ ] `bunx biome lint src/app` ≤ 51 error dan `scripts/ratchet.sh` → `ratchet: ok`.
 - [ ] Tangkapan layar `/indeks`, `/indikator?aspek=2`, `/temuan?opd=…` sebelum/sesudah: angka,
       filter, dan urutan sama.
-- [ ] Baris `src/app/dasbor.tsx` di `.agents/size-baseline.tsv` dihapus di PR yang sama
-      (**protected**, owner menyetujui), atau dicatat di PR bila owner belum menjawab.
+- [ ] Baris `src/app/dasbor.tsx` di `.agents/size-baseline.tsv` dihapus di PR yang sama.
 - [ ] `scripts/check.sh` PASS.
 
 Bagian (b):

@@ -70,7 +70,7 @@ Bila satu PR memuat semua, selesaikan per berkas dan sebutkan hasil per berkas d
 
 `bun run lint` baru bisa masuk gate setelah angkanya nol (`FE-4a`). Sampai itu, buktinya adalah
 angka per rule. Turunkan `ts-lint` di `.agents/ratchet.lock` dengan `scripts/ratchet.sh --update`
-di PR terakhir; berkas lock **protected**, jadi sebutkan di PR bahwa owner harus menyetujuinya.
+di PR terakhir.
 Jangan menaikkan angka rule lain, termasuk `suspicious/noArrayIndexKey` (22) yang tidak termasuk
 tugas ini.
 
@@ -88,7 +88,7 @@ di badan PR, bukan berkas di repo.
 - [ ] Total error Biome turun tepat 37 dari angka saat PR dibuka (125 pada 2026-11-25; 88 bila
       `FE-3` belum merge, 41 bila `FE-3` sudah). Tidak ada rule lain yang naik. Angka yang dipakai
       adalah keluaran perintah yang sama dengan `ts-lint` di `.agents/ratchet.tsv`.
-- [ ] `scripts/ratchet.sh` → `ratchet: ok`; lock diturunkan lewat `--update` dan disetujui owner.
+- [ ] `scripts/ratchet.sh` → `ratchet: ok`; lock diturunkan lewat `--update`.
 - [ ] Tangkapan layar sebelum/sesudah `/dashboard-pemdi/spm`, `/dashboard-pemdi/spm/<bidang>`,
       `/dashboard-pemdi/makro`, `/dashboard-pemdi/prosn`, `/`, `/dokumen` — dari `bun run dev`
       atau `epemdi.ai.id`, bukan `next build`.

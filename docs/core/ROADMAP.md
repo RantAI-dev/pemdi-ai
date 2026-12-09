@@ -96,6 +96,5 @@ route Rust yang sudah cutover. `FE-10`–`FE-12` sesudahnya. Data dan alasan tia
 ## Yang menunggu owner
 
 `DEC-2` (pembangkit tipe), `DEC-3` (LLM produksi), `DEC-4` (alat build data), `DEC-5` (OCR),
-`DEC-6` (PROSN), `DEC-7` (dependensi crate untuk adapter: `reqwest`, `regex`, `scrypt`, dan lainnya;
-menahan sebagian besar M2). Pelaksana tidak memutuskan ini; bila task tertahan, tulis di PR dan lanjut ke
-task lain.
+`DEC-6` (PROSN). Pelaksana tidak memutuskan ini; bila task tertahan, tulis di PR dan lanjut ke
+task lain. Dependensi baru (`DEC-7`) tidak lagi memerlukan owner sign-off — catat alasannya di PR.

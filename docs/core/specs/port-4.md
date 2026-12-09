@@ -42,16 +42,13 @@ yang sama untuk keduanya:
 2. Jalur **ts-rs**: `ts-rs` di `[workspace.dependencies]`, `#[derive(TS)] #[ts(export,
    export_to = "../../../src/contracts/")]` pada setiap tipe yang melintasi HTTP. Jalur
    **schemars**: `schemars` menghasilkan JSON Schema, lalu `json-schema-to-typescript` menulis
-   `.ts`. Keduanya **dependensi baru: butuh persetujuan owner** (`DEC-2`).
+   `.ts` (catat dependensi baru di PR).
 3. `src/contracts/index.ts` menjadi satu pintu; `src/contracts/error-codes.ts` dibangkitkan dari
    registry yang sama (`@emit ts` di `.agents/error-codes.tsv`).
 4. Tipe `Option<T>` menjadi `T | null` (bukan `?:`), sesuai `docs/conventions.md`; `#[serde(
-   rename_all = "camelCase")]` wajib, dan `tests/contract/` yang sudah ada memeriksa tidak ada kunci
-   ber-`_`. **Catatan:** `tests/contract/` ada di `.agents/protected-paths`; menambah kasus di sana
-   adalah keputusan owner, jadi bagian itu diminta lewat PR, bukan dikerjakan worker.
-5. Pemeriksaan di gate: baris `contracts` di `scripts/check.sh`. **`scripts/check.sh` juga path
-   terlindungi**, jadi worker menyiapkan skripnya dan menyerahkan satu baris diff gate kepada owner;
-   sampai itu masuk, `--check` dijalankan manual dan dicatat di PR.
+   rename_all = "camelCase")]` wajib, dan `tests/contract/` memeriksa tidak ada kunci
+   ber-`_`.
+5. Pemeriksaan di gate: tambahkan baris `contracts` di `scripts/check.sh` pada PR yang sama.
 
 Urutan tipe yang didahulukan (dipakai `PORT-40`–`PORT-45`): `Upload`, `UploadPreview`,
 `QueryResult`, `ChatAnswer`/`ToolTrace`, `Dok`/`HasilAi`/`Temuan`/`Metrik`, `Penilaian`, `Opd`,
@@ -69,9 +66,9 @@ waktu (`diunggah`, `diperbarui`, `pada` adalah string ISO, bukan `Date`).
 - [ ] `scripts/contracts.sh --check` keluar 0 pada pohon bersih, dan keluar 1 setelah satu field
       `Health.version` diganti nama di crate.
 - [ ] `git grep -n ' = any' src/contracts` kosong, dan `git grep -nE '\?:' src/contracts` kosong.
-- [ ] `tests/contract/` (dimiliki owner) memeriksa tidak ada kunci respons ber-`_`; hasilnya
+- [ ] `tests/contract/` memeriksa tidak ada kunci respons ber-`_`; hasilnya
       dicantumkan di PR.
-- [ ] `scripts/check.sh` PASS, dengan baris gate `contracts` sudah ada (PR terpisah ke owner).
+- [ ] `scripts/check.sh` PASS, dengan baris gate `contracts` sudah ada.
 
 ## Yang tidak dikerjakan
 

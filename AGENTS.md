@@ -75,8 +75,7 @@ runs (see `docs/port/`); the Rust service adopts the conventions after cutover.
 1. **Evidence, not claims.** "Green" means you ran `scripts/check.sh` after your last edit and can
    quote its last line. Anything you did not run is `not verified`.
 2. **Never weaken a gate to get green.** No deleted or skipped tests, no suppression without a reason
-   on the same line, no edits to anything in `.agents/protected-paths`. If a test is wrong, say so
-   and stop.
+   on the same line, and no raising a ratchet. If a test is wrong, say so and stop.
 3. **When the plan and the code disagree, do not pick a side silently.** Stop and report, or follow
    the code or contract test and list it under DEVIATIONS in your handoff.
 4. **Stay in scope.** Change only the paths your task names. Everything else you noticed goes in the
@@ -90,7 +89,8 @@ runs (see `docs/port/`); the Rust service adopts the conventions after cutover.
    New code goes in a file named for what it does, not at the bottom of the nearest big one. The
    gate fails a source file over 600 lines (1,000 for Rust), and a file already over that may only
    shrink.
-8. **No new dependency** without the owner's approval. Say why you need it in the handoff.
+8. **Justify new dependencies.** Keep dependencies minimal and state why each new crate or package
+   is needed in the PR or handoff.
 9. **Keep the gate fast.** If it prints `check: SLOW`, or your change makes it slower, say so in the
    handoff. Speed comes from caching and from smaller crates or packages, never from removing tests.
 

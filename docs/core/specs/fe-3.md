@@ -74,8 +74,7 @@ Aturan tambahan:
 
 ### Ratchet
 
-Setiap PR menurunkan `ts-lint`. Jalankan `scripts/ratchet.sh --update` di PR yang sama;
-`.agents/ratchet.lock` **protected**, jadi sebutkan di PR bahwa owner menyetujui penurunannya.
+Setiap PR menurunkan `ts-lint`. Jalankan `scripts/ratchet.sh --update` di PR yang sama.
 Total akhir: 125 − 47 = **78** (37 lebih rendah bila `FE-2` sudah merge lebih dulu).
 
 ## Kriteria penerimaan

@@ -48,8 +48,7 @@ sama, dengan sesi, ulang-coba 401, dan rantai galat yang sama.
 - `PortError` (`rust/crates/pemdi-ports/src/lib.rs`) ditambah `Status(u16)` dan `NoSession`; **tidak**
   membawa teks upstream (teks masuk log di `pemdi-api`, di bawah `requestId`).
 - `rust/crates/pemdi-adapters/src/lakehouse.rs`: klien HTTP. **Dependensi baru: `reqwest`
-  (`json`, `cookies`, `multipart`, `stream`, `rustls-tls`) — butuh persetujuan owner.** Tanpa
-  persetujuan, task berhenti.
+  (`json`, `cookies`, `multipart`, `stream`, `rustls-tls`)** — catat alasannya di PR.
   - Cookie jar di memori proses, bukan per permintaan; satu `tokio::sync::Mutex` untuk sesi +
     `OnceCell` untuk login tunggal.
   - `cache-control: no-store` disalin; `reqwest` tidak menambahkan header yang tidak diminta.

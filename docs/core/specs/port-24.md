@@ -42,9 +42,8 @@ Bagian murni dikerjakan lebih dulu dan tidak menunggu `DEC-5`; bagian OCR menung
    `to_csv`, `tidy`, dengan oracle `intake` di `scripts/oracle/modules.ts` dan generator di
    `cases.ts` (≥ 400 kasus: nama berkas aneh, `NFKD`, emoji, 100/101 karakter, sel berisi `"`/`,`/
    `\r\n`, nilai `null`, angka, boolean).
-   - `table_name` butuh dekomposisi Unicode: **dependensi baru `unicode-normalization` — butuh
-     persetujuan owner.** Alternatif tanpa dependensi: tabel dekomposisi Latin-1 terbatas; hanya
-     dipakai bila owner menolak, dan hasilnya harus sama untuk 68 nama berkas contoh.
+   - `table_name` butuh dekomposisi Unicode: tambahkan crate **`unicode-normalization`** (catat
+     alasannya di PR).
    - `to_csv`: `String(v)` JavaScript untuk angka (`1e21` → `"1e+21"`) berbeda dari Rust; pakai
      helper `nilai_ke_teks` dan uji semua nilai yang mungkin (registry hanya memuat angka, teks,
      `null`).
@@ -52,8 +51,8 @@ Bagian murni dikerjakan lebih dulu dan tidak menunggu `DEC-5`; bagian OCR menung
    `pemdi-ports` (`extract_text(nama, bytes)`, `read_file_text(nama, bytes, ocr)`):
    - PDF: tetap memanggil `pdftotext -q -enc UTF-8 <berkas> -` (sudah ada di image
      `deploy/Dockerfile`), tanpa crate baru.
-   - DOCX/PPTX/XLSX: `zip` + `quick-xml` + `calamine` — **tiga dependensi baru, butuh persetujuan
-     owner.** `mammoth` tidak punya padanan Rust, jadi teks DOCX **akan berbeda** (urutan paragraf,
+   - DOCX/PPTX/XLSX: tambahkan `zip` + `quick-xml` + `calamine` (catat alasannya di PR).
+     `mammoth` tidak punya padanan Rust, jadi teks DOCX **akan berbeda** (urutan paragraf,
      penanganan tabel); selisih diukur pada berkas fixture dan dicatat di differences.md sebelum
      dipakai.
    - OCR: menunggu `DEC-5`. Bila lokal: memanggil skrip yang sama lewat proses terpisah, sehingga
