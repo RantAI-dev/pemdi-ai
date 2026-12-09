@@ -89,7 +89,12 @@ bun scripts/oracle/cases.ts makro-hitung 777 /tmp/unseen.cases
 (cd rust && PARITY_CASES=/tmp/unseen.cases cargo test -p pemdi-domain --test parity_makro)
 ```
 
-(Langkah ini akan dijadikan skrip `scripts/oracle/unseen.sh`, backlog `PORT-2`.)
+Satu perintah menjalankan kedua langkah itu tanpa menyentuh case file yang di-commit:
+
+```bash
+scripts/oracle/unseen.sh makro-hitung 777   # tanpa seed: waktu sekarang; --keep menyimpan berkasnya
+# unseen: makro-hitung seed=777 kasus=452 hasil=PASS
+```
 
 ## 6. Perbedaan adalah keputusan
 

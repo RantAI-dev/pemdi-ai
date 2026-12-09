@@ -153,9 +153,10 @@ export const TABLES: TableDef[] = [
   },
   {
     name: "tbb_dalam_angka",
-    about: "Kabupaten Tulang Bawang Barat Dalam Angka 2024 (BPS), bentuk panjang: satu baris per sel tabel.",
+    about:
+      "Kabupaten Tulang Bawang Barat Dalam Angka 2024 (BPS), ditambah tabel peternakan 5.3.1-5.3.4 dari publikasi 2026 (BPS; nomor tabel bisa sama dengan tabel lain di 2024, jadi saring tahun_publikasi), bentuk panjang: satu baris per sel tabel.",
     columns: {
-      tahun_publikasi: "2024",
+      tahun_publikasi: "2024 atau 2026",
       no_tabel: "nomor tabel, mis. 3.1.1",
       judul: "judul tabel",
       baris: "label baris, mis. nama kecamatan atau bulan",

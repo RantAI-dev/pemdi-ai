@@ -33,7 +33,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `DOC-1` | Task | Adopsi RantAI guidelines: `AGENTS.md`, gate `scripts/check.sh`, ratchet, protected paths, CI, hook, dokumen produk `docs/core/`, ADR 0001–0003, scaffold Rust | Docs | P1 | Done |  | owner 2026-11-25 |
 | `PORT-0` | Task | Scaffold workspace Rust (7 crate, test boundary, `GET /api/health`, `ApiError` + kode error dibangkitkan) dan catat baseline angka keberhasilan: RAM idle/menjawab dan ukuran image kontainer `app` sekarang | Port | P1 | In Progress |  | `docs/port/README.md` §0 |
 | `PORT-1` | Task | Port `makro-hitung` (laju, lajuBaik, capaian, kategori) ke `pemdi-domain`; paritas 452 kasus | Port | P1 | Done |  | `docs/port/ledger.md` |
-| `PORT-2` | Task | `scripts/oracle/unseen.sh <modul>`: bangkitkan kasus dengan seed acak dan jalankan test paritas di atasnya, untuk review slice | Port | P1 | Todo |  | `docs/port/README.md` §5 |
+| `PORT-2` | Task | `scripts/oracle/unseen.sh <modul>`: bangkitkan kasus dengan seed acak dan jalankan test paritas di atasnya, untuk review slice | Port | P1 | Done |  | `docs/port/README.md` §5 |
 | `PORT-3` | Task | Oracle untuk modul ber-I/O: rekam permintaan/respons lakehouse dan LLM (rahasia dan data pribadi dihapus) menjadi case file; putar ulang di test adapter Rust | Port | P1 | Todo |  | port-code §2 |
 | `PORT-4` | Task | Pembangkit tipe TypeScript dari `pemdi-contracts` dan pengecekannya di gate. **Blocked by `DEC-2`** | Port | P1 | Todo |  | ADR 0003 |
 | `PORT-11` | Task | Port kerangka Indeks Pemdi dan `hitungIndeks` (termasuk nilai sementara dan predikat Permen PANRB 8/2026) ke `pemdi-domain/src/pemdi/`, dengan oracle dan paritas | Port | P1 | Todo |  | ledger §1 |
@@ -59,7 +59,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `FE-9` | Task | Satu set primitif tampilan: hapus 4 `Judul`, 5 `Baris`, `PageHeader` vs `KepalaHalaman`. Spec `specs/fe-9.md`. **Blocked by `FE-7`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #10 |
 | `FE-13` | Task | Satu penanganan kesalahan UI: `code` → teks Indonesia di satu tempat (`app/error.tsx`, klien API). Spec `specs/fe-13.md`. **Blocked by `FE-6`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #25 |
 | `TEST-1` | Task | Test karakterisasi TypeScript untuk `hitungIndeks`, `makro-hitung`, `spm-hitung` sebelum disentuh, supaya UI lama terjaga sampai cutover | Platform | P1 | Todo |  | audit guidelines: 0 test |
-| `AI-1` | Task | Grafik jawaban AI Tubaba kadang menggambar kueri pencarian (mis. hitungan kata kunci), bukan kueri jawaban. Pilih kueri yang relevan, atau tandai kueri eksplorasi | AI Tubaba | P1 | Todo |  | tes produksi 2026-11-13 |
+| `AI-1` | Task | Grafik jawaban AI Tubaba kadang menggambar kueri pencarian (mis. hitungan kata kunci), bukan kueri jawaban. Pilih kueri yang relevan, atau tandai kueri eksplorasi | AI Tubaba | P1 | Done |  | tes produksi 2026-11-13 |
 | `SEC-1` | Task | Endpoint LLM produksi masih OpenCode Go (diperuntukkan agent koding). Pindah ke endpoint yang sah untuk produksi atau model lokal. **Blocked by `DEC-3`** | Keamanan | P1 | Todo |  | `docs/REVIEW-PROPOSAL.md` P0-2 |
 | `DATA-1` | Task | Bappeda memverifikasi catatan data: tabel target RPJMD 4.7 vs 4.6, target Gini 2026, SPM 2020 "8,35", penurunan SPM kesehatan 2025 | Data | P1 | Todo |  | `features/kinerja-makro.md`, `features/capaian-spm.md` |
 
@@ -84,7 +84,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `PORT-48` | Task | Terapkan `docs/conventions.md` pada respons API (badan error, amplop list), satu endpoint per PR, setelah cutover | Port | P2 | Todo |  | ADR 0001 |
 | `PORT-50` | Task | Perbaiki bug lama B-1 (target negatif di `capaian`) setelah cutover | Port | P3 | Todo |  | `docs/port/differences.md` |
 | `DATA-2` | Task | Sinkronkan data Makro dan SPM ke lakehouse supaya AI Tubaba bisa menjawabnya | Data | P2 | Todo |  | percakapan 2026-11-04 |
-| `DATA-3` | Task | Muat tabel peternakan dari TBB Dalam Angka (pertanyaan "jumlah kambing" belum bisa dijawab) | Data | P2 | Todo |  | tes produksi 2026-11-13 |
+| `DATA-3` | Task | Muat tabel peternakan dari TBB Dalam Angka (pertanyaan "jumlah kambing" belum bisa dijawab). Ekstraksi 5.3.1-5.3.4 dan pembangun selesai; muat ke lakehouse dan transkrip `/tanya` belum | Data | P2 | In Progress |  | tes produksi 2026-11-13 |
 | `AI-2` | Task | Jawaban per tahun digambar sebagai grafik garis, bukan batang dari kueri lain | AI Tubaba | P2 | Todo |  | tes 2026-11-05 |
 | `AI-3` | Task | Baca dokumen penuh: hapus batas 14.000 karakter, map-reduce per bagian dengan sitasi halaman | Dokumen & Bukti | P2 | Todo |  | `docs/ARSITEKTUR.md` §11 |
 | `AI-4` | Task | Mistral OCR per halaman dengan fallback lokal. **Blocked by `DEC-5`** | Dokumen & Bukti | P2 | Todo |  | `docs/ARSITEKTUR.md` §5.4 |
