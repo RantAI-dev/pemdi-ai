@@ -3,6 +3,8 @@
 import * as React from "react";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
+import { apiPost } from "@/api/client";
+import type { PermintaanMasuk, Sesi } from "@/contracts/masuk";
 
 export default function Page() {
   const [nama, setNama] = React.useState("");
@@ -15,8 +17,7 @@ export default function Page() {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nama, sandi }) });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Gagal masuk.");
+      await apiPost<Sesi>("/api/login", { nama, sandi } satisfies PermintaanMasuk);
       // Only a path on this site is followed, never an absolute URL from the query string.
       const ke = new URLSearchParams(window.location.search).get("ke") ?? "/";
       window.location.assign(ke.startsWith("/") && !ke.startsWith("//") ? ke : "/");

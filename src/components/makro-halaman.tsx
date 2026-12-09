@@ -16,6 +16,8 @@ import type { DataMakro, IndikatorMakro, NilaiMakro } from "@/lib/makro";
 import { capaian, kategori, laju, lajuBaik, type Kategori } from "@/lib/makro-hitung";
 import { fmtLaju, fmtNilai, fmtPersen, hrefHalaman, labelSumber, PITA_KATEGORI, ringkas, rumusCapaian, RUMUS_LAJU, TAHUN_PILIHAN, warnaKategori } from "@/lib/makro-tampil";
 import { cn } from "@/lib/utils";
+import { ApiError, apiPost } from "@/api/client";
+import type { Narasi } from "@/contracts/narasi";
 
 type Tab = "ringkasan" | "laporan";
 const tombol = tombolLaporan;
@@ -217,11 +219,10 @@ function Laporan({ data, tahun }: { data: DataMakro; tahun: number }) {
     const slug = b.ind.slug;
     setNarasi((x) => ({ ...x, [slug]: { muat: true } }));
     try {
-      const res = await fetch("/api/makro/narasi", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ indikator: slug, tahun }) });
-      const j = (await res.json()) as { narasi?: string; error?: string };
-      setNarasi((x) => ({ ...x, [slug]: res.ok ? { teks: j.narasi } : { galat: j.error ?? `Gagal (${res.status})` } }));
+      const j = await apiPost<Narasi>("/api/makro/narasi", { indikator: slug, tahun });
+      setNarasi((x) => ({ ...x, [slug]: { teks: j.narasi } }));
     } catch (e) {
-      setNarasi((x) => ({ ...x, [slug]: { galat: String(e) } }));
+      setNarasi((x) => ({ ...x, [slug]: { galat: e instanceof ApiError ? e.message : String(e) } }));
     }
   };
 
