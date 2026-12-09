@@ -59,7 +59,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `FE-9` | Task | Satu set primitif tampilan: hapus 4 `Judul`, 5 `Baris`, `PageHeader` vs `KepalaHalaman`. Spec `specs/fe-9.md`. **Blocked by `FE-7`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #10 |
 | `FE-13` | Task | Satu penanganan kesalahan UI: `code` → teks Indonesia di satu tempat (`app/error.tsx`, klien API). Spec `specs/fe-13.md`. **Blocked by `FE-6`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #25 |
 | `TEST-1` | Task | Test karakterisasi TypeScript untuk `hitungIndeks`, `makro-hitung`, `spm-hitung` sebelum disentuh, supaya UI lama terjaga sampai cutover | Platform | P1 | Todo |  | audit guidelines: 0 test |
-| `AI-1` | Task | Grafik jawaban AI Tubaba kadang menggambar kueri pencarian (mis. hitungan kata kunci), bukan kueri jawaban. Pilih kueri yang relevan, atau tandai kueri eksplorasi | AI Tubaba | P1 | Todo |  | tes produksi 2026-11-13 |
+| `AI-1` | Task | Grafik jawaban AI Tubaba kadang menggambar kueri pencarian (mis. hitungan kata kunci), bukan kueri jawaban. Pilih kueri yang relevan, atau tandai kueri eksplorasi | AI Tubaba | P1 | Done |  | tes produksi 2026-11-13 |
 | `SEC-1` | Task | Endpoint LLM produksi masih OpenCode Go (diperuntukkan agent koding). Pindah ke endpoint yang sah untuk produksi atau model lokal. **Blocked by `DEC-3`** | Keamanan | P1 | Todo |  | `docs/REVIEW-PROPOSAL.md` P0-2 |
 | `DATA-1` | Task | Bappeda memverifikasi catatan data: tabel target RPJMD 4.7 vs 4.6, target Gini 2026, SPM 2020 "8,35", penurunan SPM kesehatan 2025 | Data | P1 | Todo |  | `features/kinerja-makro.md`, `features/capaian-spm.md` |
 

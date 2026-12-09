@@ -91,7 +91,8 @@ export async function sajikanBerkas(berkas: string, nama: string, req: Request):
   const range = req.headers.get("range");
   if (!range) {
     headers.set("Content-Length", String(ukuran));
-    return new Response(Readable.toWeb(createReadStream(berkas)) as ReadableStream, { status: 200, headers });
+    // With @types/bun, Node's web-stream type and Bun's ReadableStream no longer overlap; type-only, runtime unchanged.
+    return new Response(Readable.toWeb(createReadStream(berkas)) as unknown as ReadableStream<Uint8Array>, { status: 200, headers });
   }
 
   const irisan = bacaRange(range, ukuran);
@@ -101,5 +102,5 @@ export async function sajikanBerkas(berkas: string, nama: string, req: Request):
   headers.set("Content-Range", `bytes ${irisan.mulai}-${irisan.akhir}/${ukuran}`);
   headers.set("Content-Length", String(panjang));
   const aliran = createReadStream(berkas, { start: irisan.mulai, end: irisan.akhir });
-  return new Response(Readable.toWeb(aliran) as ReadableStream, { status: 206, headers });
+  return new Response(Readable.toWeb(aliran) as unknown as ReadableStream<Uint8Array>, { status: 206, headers });
 }
