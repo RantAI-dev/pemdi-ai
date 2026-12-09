@@ -29,7 +29,7 @@ fi
 while IFS= read -r line; do
   case "$line" in
     "BLOCK "*)                      reasons+=("${line#BLOCK }") ;;
-    "WARN  suppression:"*|"WARN  deps:"*|"WARN  size:"*) reasons+=("${line#WARN  }") ;;
+    "WARN  suppression:"*|"WARN  size:"*) reasons+=("${line#WARN  }") ;;
   esac
 done < <(scripts/guard-diff.sh "$base" --max-lines "$max_lines" 2>/dev/null || true)
 

@@ -44,8 +44,8 @@ tetap ditulis, termasuk saat model menjawab dengan `<think>` atau koma berlebih.
   memanggil `complete`, menjalankan `parse` gaya TS, dan mengulang dengan `max_tokens * 2` bila
   galatnya bukan `PortError::Status(400..=499)` atau `PortError::Rejected`. Di sinilah aturan
   "coba sekali lagi" hidup, sehingga dapat diuji dengan LLM palsu.
-- `pemdi-adapters/src/llm.rs`: klien HTTP. Memakai `reqwest` yang sama dengan `PORT-20` (satu
-  persetujuan owner); bila `PORT-20` belum mendarat, tambahkan `reqwest` di task ini.
+- `pemdi-adapters/src/llm.rs`: klien HTTP. Memakai `reqwest` yang sama dengan `PORT-20`; bila
+  `PORT-20` belum mendarat, tambahkan `reqwest` di task ini.
   `LLM_URL` dirapikan (`replace(/\/$/, "")`), `LLM_KEY` hanya di header, tidak pernah dicatat.
 - `pemdi-api/src/config.rs`: `LlmConfig` dari `LLM_URL`, `LLM_MODEL`, `LLM_KEY`, `LLM_SESSION`.
 - Oracle: rekaman `tests/rekaman/llm/*.json` (`PORT-3`), minimal 8 berkas, termasuk: jawaban

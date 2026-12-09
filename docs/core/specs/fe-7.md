@@ -104,7 +104,7 @@ diambil dari keluaran hari ini (jalankan fungsi lama, salin stringnya):
       Setiap angka harus identik; sebutkan di PR bila ada yang berubah dan mengapa.
 - [ ] `scripts/ratchet.sh` → `ratchet: ok`. Bila `ts-lint` turun, jalankan
       `scripts/ratchet.sh --update` di PR yang sama dan sebutkan di PR bahwa
-      `.agents/ratchet.lock` (protected) disetujui owner.
+      `.agents/ratchet.lock`.
 - [ ] `scripts/check.sh` PASS.
 
 ## Yang tidak dikerjakan

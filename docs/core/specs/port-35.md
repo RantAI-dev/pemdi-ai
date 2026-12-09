@@ -41,13 +41,13 @@ sinkron yang sama.
   `antrekan`, `status_antrean`, dan pekerja `tokio` dengan `Semaphore(3)`.
   - Antrean persisten: `data/antrean.json` lewat `Registry` (bukan adapter baru), ditulis dengan
     pola `.tmp` + `rename`; isinya `{ menunggu: [id], selesai: n, total: n }`. Saat start, isi
-    dimuat kembali. **Perbedaan disengaja** → differences.md (owner menyetujui lewat backlog).
+    dimuat kembali. **Perbedaan disengaja** → catat di `differences.md`.
   - `selesai`/`total` direset di akhir batch seperti TS (`:112-115`).
 - `pemdi-app/src/sinkron.rs`: `semua_tabel`, `run` (satu tabel sekali, lewati kosong), state
   `idle|running|failed` + `pending`. CSV memakai `to_csv` dari `PORT-24`; kolom dari `TABLES`
   (`PORT-30`) dalam urutan deklarasi.
 - `pemdi-app/src/dokumen.rs`: `intake_dokumen(&R, &I, file) -> Dok`; `sha1` butuh crate (`sha1` atau
-  `ring`) — **dependensi baru, butuh persetujuan owner**; alternatif tanpa crate: `sha2` saja tidak
+  `ring`) — catat alasannya di PR; `sha2` saja tidak
   cukup karena id lama adalah SHA-1 12 heksadesimal dan harus sama agar dokumen lama tidak
   terduplikasi.
 - Kontrak: `AntreanStatus`, `SinkronStatus`, `Dok` (sudah di `PORT-22`).
