@@ -85,7 +85,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `PORT-50` | Task | Perbaiki bug lama B-1 (target negatif di `capaian`) setelah cutover | Port | P3 | Todo |  | `docs/port/differences.md` |
 | `DATA-2` | Task | Sinkronkan data Makro dan SPM ke lakehouse supaya AI Tubaba bisa menjawabnya | Data | P2 | Todo |  | percakapan 2026-11-04 |
 | `DATA-3` | Task | Muat tabel peternakan dari TBB Dalam Angka (pertanyaan "jumlah kambing" belum bisa dijawab). Ekstraksi 5.3.1-5.3.4 dan pembangun selesai; muat ke lakehouse dan transkrip `/tanya` belum | Data | P2 | In Progress |  | tes produksi 2026-11-13 |
-| `AI-2` | Task | Jawaban per tahun digambar sebagai grafik garis, bukan batang dari kueri lain | AI Tubaba | P2 | Todo |  | tes 2026-11-05 |
+| `AI-2` | Task | Jawaban per tahun digambar sebagai grafik garis, bukan batang dari kueri lain | AI Tubaba | P2 | Done |  | tes 2026-11-05 |
 | `AI-3` | Task | Baca dokumen penuh: hapus batas 14.000 karakter, map-reduce per bagian dengan sitasi halaman | Dokumen & Bukti | P2 | Todo |  | `docs/ARSITEKTUR.md` §11 |
 | `AI-4` | Task | Mistral OCR per halaman dengan fallback lokal. **Blocked by `DEC-5`** | Dokumen & Bukti | P2 | Todo |  | `docs/ARSITEKTUR.md` §5.4 |
 | `SEC-2` | Task | Login OIDC/SSO dan peran (Bappeda, Diskominfo, OPD) menggantikan `users.json` | Keamanan | P2 | Todo |  | `docs/ARSITEKTUR.md` §11 |
