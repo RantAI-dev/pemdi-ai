@@ -25,4 +25,4 @@ sisi. Hari ini tipe TypeScript tersebar di `src/lib/*.ts` dan route handler, tan
 ## Yang perlu diputuskan owner
 
 - Alat pembangkit (`ts-rs` lebih langsung; `schemars` memberi JSON Schema yang juga berguna untuk
-  dokumentasi API). Keduanya dependensi baru, jadi perlu persetujuan.
+  dokumentasi API).
