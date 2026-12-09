@@ -38,8 +38,8 @@ jawaban dan SQL-nya tetap sama.
 - `rust/crates/pemdi-contracts/src/tables.rs`: `TableDef { name, about, columns }` dengan `columns`
   sebagai **pasangan terurut** yang diserialkan menjadi objek JSON dengan urutan deklarasi. Untuk
   itu `serde_json` dibuat dengan fitur `preserve_order` (**fitur, bukan crate baru**; menambahkan
-  `indexmap` sebagai dependensi transitive). Alternatif bila owner menolak: serialkan manual lewat
-  `serde::ser::SerializeMap` dengan `Vec<(String, String)>` — hasil sama tanpa fitur.
+  `indexmap` sebagai dependensi transitive). Alternatif tanpa fitur: serialkan manual lewat
+  `serde::ser::SerializeMap` dengan `Vec<(String, String)>`.
 - `pemdi-app/src/tables.rs`:
   - `schema_context(&[TableDef]) -> String` menyalin teks persis: empat baris pembuka (`:180-184`),
     baris kosong, lalu `- <tableRef>: <about>\n  Kolom: <kolom (keterangan); …>`.

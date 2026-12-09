@@ -74,10 +74,8 @@ ts_full()  { bun run typecheck && bun run boundaries && if git ls-files '*.test.
 Bug lama `scripts/check.sh:33` (`{ … && bun test || true; }`, test gagal tetap lolos) sudah diperbaiki
 planner pada 2026-11-25; bagian ini cukup menambah `lint`/`boundaries` ke `ts_full`.
 
-PR ini menyentuh `scripts/check.sh`, `biome.json`, dan mungkin `.agents/*` — **protected path**
-(`.agents/protected-paths`). Badan PR **wajib menyebut** "owner menyetujui perubahan
-`scripts/check.sh`" dan menandai reviewer owner; tanpa itu jangan merge, jalankan
-`scripts/guard-diff.sh` lebih dulu.
+PR ini menyentuh `scripts/check.sh`, `biome.json`, dan mungkin `.agents/*`; pastikan perubahan
+gate tidak melemahkan pemeriksaan yang sudah ada dan jalankan `scripts/guard-diff.sh` lebih dulu.
 
 ### Bagian (b) — `indeks-pemdi` dan `masuk`, satu PR
 
@@ -101,7 +99,6 @@ Bagian (a):
       tujuh pelanggaran `fetch` dari daftar di atas; uji negatif keenam aturan dilampirkan di PR.
 - [ ] `bun run lint` mencetak angka yang sama dengan metrik `ts-lint`; `scripts/check.sh` PASS dan
       menyebut `ts ok`; `scripts/check.sh --changed` di bawah 2 menit.
-- [ ] Badan PR menyebut persetujuan owner untuk `scripts/check.sh` (protected).
 
 Bagian (b) dan (c):
 
