@@ -288,6 +288,13 @@ async function buildDalamAngka() {
       });
     }
   }
+  // Livestock tables are only in the BPS PDF; hand-extracted, each cell with its page and quote.
+  const ternak: Record<string, unknown>[] = JSON.parse(
+    await readFile(path.join(ROOT, "sumber", "bps", "dalam-angka-ternak.json"), "utf8"),
+  );
+  for (const r of ternak) {
+    out.push({ tahun_publikasi: r.tahun_publikasi, no_tabel: r.no_tabel, judul: r.judul, baris: r.baris, kolom: r.kolom, nilai: r.nilai });
+  }
   table("tbb_dalam_angka", out);
 }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail } from "@/lib/api";
-import { lhFetch, type ChatMessage, type Row, type ToolTrace } from "@/lib/lakehouse";
+import { susunHasil } from "@/lib/ask-hasil";
+import { lhFetch, type ChatMessage, type ToolTrace } from "@/lib/lakehouse";
 import { schemaContext } from "@/lib/tables";
 import { userTables } from "@/lib/user-tables";
 
@@ -9,36 +10,6 @@ export const maxDuration = 300;
 const TOOLS = ["run_sql", "list_datasets", "describe_dataset", "lakehouse_overview"];
 
 type Body = { answer?: string; toolTrace?: ToolTrace[]; note?: string; error?: string; detail?: string; hint?: string };
-
-const angka = (v: unknown) => v !== null && v !== "" && !Number.isNaN(Number(v));
-
-/** 2–40 rows with a label and a number: something the chat can draw. */
-function bisaDigambar(t: ToolTrace) {
-  const rows = (t.result as { rows?: Row[] } | undefined)?.rows ?? [];
-  if (rows.length < 2 || rows.length > 40) return false;
-  const cols = Object.keys(rows[0] ?? {});
-  return cols.length >= 2 && cols.some((c) => rows.every((r) => angka(r[c])));
-}
-
-/**
- * The answer with the SQL it ran and that query's rows. The copilot often ends
- * with a one-row check query, so prefer the last successful `run_sql` that can
- * be drawn, else the last one.
- */
-function hasil(body: Body) {
-  const trace = body.toolTrace ?? [];
-  const runs = trace.filter((t) => t.tool === "run_sql" && t.ok);
-  const last = runs.filter(bisaDigambar).pop() ?? runs[runs.length - 1];
-  const data = last?.result as { columns?: string[]; rows?: Row[] } | undefined;
-  return {
-    type: "done",
-    answer: body.answer ?? "",
-    sql: typeof last?.args?.sql === "string" ? last.args.sql : null,
-    columns: data?.columns ?? (data?.rows?.[0] ? Object.keys(data.rows[0]) : []),
-    rows: data?.rows ?? [],
-    queries: runs.length,
-  };
-}
 
 /**
  * Natural-language question -> the lakehouse copilot (NL2SQL), streamed.
@@ -93,7 +64,7 @@ export async function POST(req: Request) {
                 if (ev.text?.trim()) adaTeks = true;
                 send({ type: "delta", text: ev.text });
               } else if (ev.type === "done") {
-                const h = hasil(ev.body ?? {});
+                const h = susunHasil(ev.body ?? {});
                 // Now and then the model runs its queries and then says nothing; say so instead of showing a blank answer.
                 if (!h.answer?.trim() && !adaTeks) send({ type: "error", error: "AI tidak mengembalikan jawaban untuk pertanyaan ini. Coba kirim ulang, atau pecah pertanyaannya menjadi lebih kecil." });
                 else send(h);
