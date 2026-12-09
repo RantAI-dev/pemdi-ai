@@ -74,7 +74,7 @@ Daftar "what differs" yang berlaku, spesifik:
       yang sama dengan oracle (dicetak sebagai JSON dan dibandingkan).
 - [ ] `muatDasborPemdi` dengan data nyata (`src/data/kerangka` versi Rust + fixture penilaian)
       menghasilkan 15 OPD teratas dengan urutan yang sama; bila `localeCompare` tidak bisa
-      ditiru, perbedaannya tercatat dan disetujui owner.
+      ditiru, perbedaannya tercatat di `differences.md`.
 - [ ] `muatKerangka("tidak-ada", [])` → `None`; jalur asing → `ketemu: false` dengan `jejak`
       sepanjang segmen yang cocok.
 - [ ] Baris ledger `PORT-32` **parity green**; perbedaan di

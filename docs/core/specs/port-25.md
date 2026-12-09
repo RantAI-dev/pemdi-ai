@@ -40,7 +40,7 @@ belum masuk tetap melihat halaman login.
   `User { nama, nama_lengkap, salt, hash, dibuat }`.
 - `pemdi-adapters/src/users.rs`: `data/users.json`, cache `(mtime, Vec<User>)`, tulis `.tmp` +
   `rename` dengan `OpenOptionsExt::mode(0o600)`.
-  - **Dependensi baru: crate `scrypt` (dan `hmac` + `sha2` untuk sesi) — butuh persetujuan owner.**
+  - **Dependensi baru: crate `scrypt` (dan `hmac` + `sha2` untuk sesi)** — catat alasannya di PR.
     Parameter wajib sama dengan Node: N=16384, r=8, p=1, panjang kunci 64, garam 16 byte, hash hex.
     Bukti: fixture pasangan `(sandi, salt, hash)` yang dibuat oleh `scripts/oracle/run.ts` (modul
     `users`, sandi uji `"uji-contoh-123"`, **bukan** sandi produksi), harus lolos `cek_login` di

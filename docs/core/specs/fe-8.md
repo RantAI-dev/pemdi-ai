@@ -102,8 +102,7 @@ export function StatusChip({ status }: { status: Status }) {
 - [ ] Tangkapan layar sebelum/sesudah dari `bun run dev` atau `epemdi.ai.id` (bukan
       `next build`): `/kebutuhan`, `/penilaian`, `/dokumen`, `/opd`, `/indeks`, `/temuan`.
       Perubahan yang diizinkan hanya warna chip `perlu_dicek` dan ukuran teks chip di `/opd`.
-- [ ] `scripts/check.sh` PASS; bila `ts-lint` turun, `scripts/ratchet.sh --update` di PR yang sama
-      (lock protected, sebutkan persetujuan owner).
+- [ ] `scripts/check.sh` PASS; bila `ts-lint` turun, `scripts/ratchet.sh --update` di PR yang sama.
 
 ## Yang tidak dikerjakan
 

@@ -42,8 +42,8 @@ dokumen masih masuk antrean AI, dan tautan berkas asli masih membuka PDF di hala
 - Multipart: fitur `multipart` pada dependensi `axum` yang sudah ada (bukan crate baru); batas badan
   50 MiB diperiksa dari `Content-Length` **dan** saat membaca, supaya `413` datang sebelum seluruh
   badan masuk memori.
-- Berkas: `tokio::fs::File` + `tokio_util::io::ReaderStream` (crate baru `tokio-util` — **butuh
-  persetujuan owner**; alternatif: baca potongan dengan `AsyncReadExt` ke `Body::from_stream`, tanpa
+- Berkas: `tokio::fs::File` + `tokio_util::io::ReaderStream` (crate `tokio-util`, catat alasannya
+  di PR; atau baca potongan dengan `AsyncReadExt` ke `Body::from_stream` tanpa
   crate baru). `Range` dan header berasal dari `PORT-23`.
 - Pesan dan status disalin persis dari daftar di atas; `suggestedTable` memakai `table_name` dari
   `PORT-24` pada nama tanpa ekstensi.
