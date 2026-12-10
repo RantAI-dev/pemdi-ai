@@ -31,15 +31,14 @@ tujuan. Jangan pernah diarahkan ke `pemdi-ai_app_data` (registry dokumen dan pen
 
 | Kapan | Apa | Perintah |
 | --- | --- | --- |
-| Tiap ≤ 21 hari (terakhir 2026-12-10; berikutnya sebelum **2027-01-09**) | Perbarui token JWT lakehouse; tanpa ini kueri ke `icecat_api.*` gagal "Authentication failed" | `scripts/portainer.sh token`, lalu tunggu ClickHouse sehat (1–2 menit) |
-
-Item `OPS-1` di backlog untuk mengotomatiskannya.
+| Otomatis, harian pukul 02:00 WIB | Layanan `token-jaga` di stack memperbarui token JWT lakehouse bila sisa masa berlakunya kurang dari 9 hari (`scripts/token-jaga.sh`); tanpa ini kueri ke `icecat_api.*` gagal "Authentication failed" | Periksa: log kontainer `pemdi-ai-token-jaga-1` (`dilewati: <n> hari` atau `diperbarui, berlaku sampai …`); baris `GAGAL` berarti perbarui manual |
+| Bila `token-jaga` gagal atau belum ter-deploy (terakhir 2026-12-10; habis **2027-01-09**) | Perbarui token secara manual | `scripts/portainer.sh token`, lalu tunggu ClickHouse sehat (1–2 menit) |
 
 ## Insiden yang sudah pernah terjadi
 
 | Gejala | Penyebab | Perbaikan |
 | --- | --- | --- |
-| AI Tubaba: "datanya tidak terbaca … Authentication failed" | Token oidc-mock kedaluwarsa (30 hari) | `scripts/portainer.sh token` |
+| AI Tubaba: "datanya tidak terbaca … Authentication failed" | Token oidc-mock kedaluwarsa (30 hari) | `scripts/portainer.sh token`; lalu cek log `token-jaga` kenapa tidak memperbarui |
 | Jawaban AI terputus sekitar 100 detik | Cloudflare memutus respons yang diam 100 detik | `/api/ask` mengirim ping tiap 15 detik; jangan dihapus |
 | LLM menolak: `MissingSessionID` | OpenCode Go butuh header sesi | `LLM_SESSION` di app; `llm-proxy` untuk lakehouse |
 | 429 dari LLM | Beberapa pertanyaan dikirim bersamaan | Kirim satu per satu; batas penyedia |

@@ -113,6 +113,7 @@ case "${1:-}" in
     echo "stack belum selesai setelah 10 menit" >&2; exit 1
     ;;
   token)
+    # Jalur manual; scripts/token-jaga.sh melakukan langkah yang sama secara otomatis. Ubah keduanya bersama.
     # oidc-mock membuat token tiap principal sekali dan tidak memperbaruinya.
     # Setelah 30 hari kueri ke icecat_api.* gagal "Authentication failed".
     # Kunci penanda tangan tetap, jadi cukup pindahkan token lama, restart
