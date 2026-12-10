@@ -31,7 +31,7 @@ tujuan. Jangan pernah diarahkan ke `pemdi-ai_app_data` (registry dokumen dan pen
 
 | Kapan | Apa | Perintah |
 | --- | --- | --- |
-| Tiap ≤ 21 hari (berikutnya sebelum **2026-12-13**) | Perbarui token JWT lakehouse; tanpa ini kueri ke `icecat_api.*` gagal "Authentication failed" | `scripts/portainer.sh token`, lalu tunggu ClickHouse sehat (1–2 menit) |
+| Tiap ≤ 21 hari (terakhir 2026-12-10; berikutnya sebelum **2027-01-09**) | Perbarui token JWT lakehouse; tanpa ini kueri ke `icecat_api.*` gagal "Authentication failed" | `scripts/portainer.sh token`, lalu tunggu ClickHouse sehat (1–2 menit) |
 
 Item `OPS-1` di backlog untuk mengotomatiskannya.
 
