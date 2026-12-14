@@ -36,6 +36,86 @@ const GEN: Record<string, () => { fn: string; args: unknown[] }[]> = {
     }
     return rows;
   },
+  "spm-hitung": () => {
+    const rows: { fn: string; args: unknown[] }[] = [];
+    const BIDANG: Record<string, string> = { a: "x", b: "x", c: "y" };
+    // Whole NilaiSpm rows; only layanan, bidang, tahun, jenis, nilai and wilayah are read.
+    const r = (jenis: string, nilai: number, o: Record<string, unknown> = {}) => ({
+      layanan: "a", bidang: "x", tahun: 2024, jenis, nilai, satuan: "%", wilayah: "tubaba",
+      sumber: "s", halaman: null, lokasi: "", kutipan: "", catatan: null, terverifikasi: true, ...o,
+    });
+    const both = (rs: unknown[]) => {
+      rows.push({ fn: "capaianLayanan", args: [rs, "a", 2024] });
+      rows.push({ fn: "seriLayanan", args: [rs, "a"] });
+    };
+    // Rows for other layanan, years and wilayah that the filters must drop.
+    const noise = () => [r("sasaran", n(), { layanan: "b" }), r("capaian", n(), { tahun: 2023 }), r("terlayani", n(), { wilayah: "lampung" })];
+
+    // Sasaran zero or negative: no capaian from terlayani/sasaran.
+    for (const s of [0, -0, -1, -50, -0.001]) for (const t of [0, 10, -3, 100, 55.5]) rows.push({ fn: "capaianLayanan", args: [[r("sasaran", s), r("terlayani", t)], "a", 2024] });
+    for (const s of [0, -7]) both([r("terlayani", 40), r("sasaran", s), ...noise()]);
+    // Several capaian rows: the reported average wins over terlayani/sasaran.
+    for (const k of [2, 3, 4, 5]) for (let i = 0; i < 5; i++) {
+      const rep = Array.from({ length: k }, (_, j) => r("capaian", i === 0 ? [0.1, 0.2, 0.7, 0.3, 0.6][j] ?? 0 : n()));
+      both([r("sasaran", 100), ...rep, r("terlayani", 80), ...noise()]);
+    }
+    // One field at a time, zero/one/three capaian rows, first sasaran wins, empty input.
+    both([r("sasaran", 120)]);
+    both([r("terlayani", 60)]);
+    both([r("sasaran", 120), r("terlayani", 60)]);
+    both([r("terlayani", 1e308), r("sasaran", 1e-308)]);
+    both([r("sasaran", 50), r("sasaran", 100), r("terlayani", 25), r("terlayani", 99)]);
+    both([r("capaian", 87.5)]);
+    both([r("capaian", 1e308), r("capaian", 1e308)]);
+    both([r("capaian", 70), r("capaian", 80), r("capaian", 95), r("indeks", 10)]);
+    both([]);
+    both(noise());
+    // Wilayah: tubaba is preferred; lampung only when tubaba has nothing.
+    both([r("sasaran", 100, { wilayah: "lampung" }), r("terlayani", 90, { wilayah: "lampung" })]);
+    both([r("sasaran", 100, { wilayah: "lampung" }), r("terlayani", 90), r("capaian", 70, { wilayah: "lampung" })]);
+    both([r("capaian", 60, { wilayah: "lampung" }), r("capaian", 80)]);
+    for (const w of ["tubaba", "lampung"]) {
+      const rs = [r("capaian", 50, { wilayah: "lampung" }), r("sasaran", 10, { tahun: 2025 }), r("capaian", 75, { tahun: 2023 }), r("terlayani", 9, { tahun: 2025, wilayah: "lampung" }), r("capaian", 90, { tahun: 2023 })];
+      rows.push({ fn: "seriLayanan", args: [rs, "a", w] });
+    }
+    // Years out of order and repeated.
+    for (const ys of [[2025, 2023, 2024, 2023], [2024, 2024], [2026, 2019]]) rows.push({ fn: "seriLayanan", args: [ys.map((y) => r("capaian", n(), { tahun: y })), "a"] });
+
+    // Bidang: a reported tubaba indeks wins; else the average over layanan in first-seen order.
+    const bid = (rs: unknown[], b = "x", t = 2024) => rows.push({ fn: "capaianBidang", args: [rs, b, t] });
+    bid([r("capaian", 70), r("indeks", 88, { layanan: null }), r("indeks", 99, { layanan: null })]);
+    bid([r("capaian", 70), r("indeks", 88, { layanan: null, wilayah: "lampung" })]);
+    bid([r("capaian", 70), r("indeks", 88)]);
+    bid([r("capaian", 70), r("indeks", 88, { layanan: null, tahun: 2023 })]);
+    bid([r("capaian", 0.1, { layanan: "b" }), r("capaian", 0.2), r("capaian", 0.3, { layanan: "d" }), r("capaian", 0.7, { layanan: "b" })]);
+    bid([r("capaian", 0.3, { layanan: "d" }), r("capaian", 0.2), r("capaian", 0.1, { layanan: "b" })]);
+    bid([r("sasaran", 100), r("terlayani", 80), r("capaian", 60, { layanan: "b", wilayah: "lampung" })]);
+    bid([r("sasaran", 100, { layanan: "b" }), r("capaian", 60, { layanan: "b", bidang: "y" })]);
+    bid([r("sasaran", 0), r("terlayani", 5)]);
+    bid([r("capaian", 70, { tahun: 2023 })]);
+    bid([]);
+    bid([r("capaian", 70)], "y");
+
+    // Category bands.
+    for (const p of [89.9999, 90, 99.9999, 100, 100.0001, 89.99999999999999, 0, -0, -1, 1e15, -1e15, 1e-12]) rows.push({ fn: "kategoriSpm", args: [p] });
+
+    // Random rows.
+    const val = () => pick([n(), n(), n(), 0, -5, 100, 0.1, 0.2]);
+    for (let i = 0; i < 260; i++) {
+      const rs = Array.from({ length: Math.floor(rnd() * 12) }, () => {
+        const layanan = pick(["a", "b", "c", null]);
+        const bidang = rnd() < 0.85 ? (layanan === null ? pick(["x", "y"]) : (BIDANG[layanan] ?? null)) : pick(["x", "y", null]);
+        return r(pick(["sasaran", "terlayani", "capaian", "indeks"]), val(), { layanan, bidang, tahun: pick([2023, 2024, 2025]), wilayah: pick(["tubaba", "tubaba", "lampung"]) });
+      });
+      const fn = pick(["capaianLayanan", "capaianBidang", "kategoriSpm", "seriLayanan"]);
+      const tahun = pick([2023, 2024, 2025, 2022]);
+      if (fn === "capaianLayanan") rows.push({ fn, args: [rs, pick(["a", "b", "c", "z"]), tahun] });
+      else if (fn === "capaianBidang") rows.push({ fn, args: [rs, pick(["x", "y", "z"]), tahun] });
+      else if (fn === "kategoriSpm") rows.push({ fn, args: [pick([n(), 85 + rnd() * 20])] });
+      else rows.push({ fn, args: rnd() < 0.5 ? [rs, pick(["a", "b", "c"])] : [rs, pick(["a", "b", "c"]), pick(["tubaba", "lampung"])] });
+    }
+    return rows;
+  },
 };
 
 const gen = GEN[mod];

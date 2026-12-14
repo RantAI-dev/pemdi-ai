@@ -4,12 +4,19 @@
  * call taking JSON arguments and returning a JSON value.
  */
 import { capaian, kategori, laju, lajuBaik } from "../../src/lib/makro-hitung";
+import type { NilaiSpm } from "../../src/lib/spm";
+import { capaianBidang, capaianLayanan, kategoriSpm, seriLayanan } from "../../src/lib/spm-hitung";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 export type Call = (args: Json[]) => Json;
 
 const num = (v: Json | undefined): number => (typeof v === "number" ? v : Number.NaN);
 const pol = (v: Json | undefined): "naik" | "turun" => (v === "turun" ? "turun" : "naik");
+const str = (v: Json | undefined): string => (typeof v === "string" ? v : "");
+// The generator writes whole NilaiSpm rows, so the array is passed through as is.
+const spm = (v: Json | undefined): NilaiSpm[] => (Array.isArray(v) ? (v as unknown as NilaiSpm[]) : []);
+// A missing third argument must stay undefined so seriLayanan's default ("tubaba") applies.
+const wil = (v: Json | undefined): NilaiSpm["wilayah"] | undefined => (v === "lampung" || v === "tubaba" ? v : undefined);
 
 export const MODULES: Record<string, Record<string, Call>> = {
   "makro-hitung": {
@@ -17,5 +24,11 @@ export const MODULES: Record<string, Record<string, Call>> = {
     lajuBaik: (a) => lajuBaik(num(a[0]), pol(a[1])),
     capaian: (a) => capaian(num(a[0]), num(a[1]), pol(a[2])),
     kategori: (a) => kategori(num(a[0])),
+  },
+  "spm-hitung": {
+    capaianLayanan: (a) => capaianLayanan(spm(a[0]), str(a[1]), num(a[2])),
+    capaianBidang: (a) => capaianBidang(spm(a[0]), str(a[1]), num(a[2])),
+    kategoriSpm: (a) => kategoriSpm(num(a[0])),
+    seriLayanan: (a) => seriLayanan(spm(a[0]), str(a[1]), wil(a[2])),
   },
 };

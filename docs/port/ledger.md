@@ -19,7 +19,7 @@ diporting sebelum semua dependensinya "parity green". Tidak ada pekerjaan fitur 
 | `src/data/permen-kriteria.json`, `src/data/pemdi.ts` (kerangka 7 aspek / 20 indikator, `hitungIndeks`, predikat) | `src/pemdi/` | tidak ada | `tests/parity/pemdi.cases` | — | todo | `PORT-11` |
 | `src/data/kebutuhan.ts` (68 kebutuhan data) | `src/kebutuhan.rs` | `pemdi` | `tests/parity/kebutuhan.cases` | — | todo | `PORT-12` |
 | `src/lib/kerangka.ts`, `src/data/kerangka/*.ts` | `src/kerangka/` | `pemdi`, `kebutuhan` | `tests/parity/kerangka.cases` | — | todo | `PORT-13` |
-| `src/lib/spm-hitung.ts` | `src/spm.rs` | kontrak SPM | `tests/parity/spm-hitung.cases` | — | todo | `PORT-14` |
+| `src/lib/spm-hitung.ts` | `src/spm.rs` | kontrak SPM (`pemdi-contracts::spm`) | `tests/parity/spm-hitung.cases` | 384 | parity green | `PORT-14` |
 | `src/lib/prosn-hitung.ts` | `src/prosn.rs` | kontrak PROSN | `tests/parity/prosn-hitung.cases` | — | todo | `PORT-15` |
 
 ## 2. Adapter → `rust/crates/pemdi-adapters` (port di `pemdi-ports`)
