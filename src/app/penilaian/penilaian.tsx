@@ -8,6 +8,7 @@ import { Chip, KepalaHalaman, WARNA_STATUS } from "@/components/viz-bukti";
 import { hitungIndeks, type Aspek, type Indikator, type KriteriaIndikator, type Predikat } from "@/data/pemdi";
 import { cn, fmtDec } from "@/lib/utils";
 import { apiGet, apiPost } from "@/api/client";
+import { teksGalat } from "@/components/galat";
 import type { DataPenilaian as State, HasilNilai, UsulanAi as Usulan } from "@/contracts/penilaian";
 
 /** "…\n\nBelum ada bukti untuk: a; b." -> the explanation and the list of gaps. */
@@ -113,7 +114,7 @@ export function Penilaian({ awal, aspek, indikator, kriteria, predikat }: { awal
         setForm({ nilai: p ? String(p.nilai) : "", penjelasan: p?.penjelasan ?? "", penilai: p?.penilai ?? "Manual" });
         if (!p) setEdit(true);
       })
-      .catch((e) => live && setError(e.message));
+      .catch((e) => live && setError(teksGalat(e)));
     window.history.replaceState(null, "", `/penilaian?i=${no}`);
     return () => {
       live = false;
@@ -141,7 +142,7 @@ export function Penilaian({ awal, aspek, indikator, kriteria, predikat }: { awal
       setEdit(hapus);
       setUsulan(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal menyimpan.");
+      setError(teksGalat(e));
     }
     setBusy("");
   }
@@ -152,7 +153,7 @@ export function Penilaian({ awal, aspek, indikator, kriteria, predikat }: { awal
     try {
       setUsulan(await apiPost<Usulan>("/api/penilaian/ai", { indikator_no: no }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "AI gagal.");
+      setError(teksGalat(e));
     }
     setBusy("");
   }

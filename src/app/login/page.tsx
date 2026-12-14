@@ -3,7 +3,8 @@
 import * as React from "react";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
-import { apiPost } from "@/api/client";
+import { ApiError, apiPost } from "@/api/client";
+import { teksGalat } from "@/components/galat";
 import type { PermintaanMasuk, Sesi } from "@/contracts/masuk";
 
 export default function Page() {
@@ -22,7 +23,8 @@ export default function Page() {
       const ke = new URLSearchParams(window.location.search).get("ke") ?? "/";
       window.location.assign(ke.startsWith("/") && !ke.startsWith("//") ? ke : "/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal masuk.");
+      // On this page a 401 can only mean a wrong name or password; the shared text would say "sign in again".
+      setError(err instanceof ApiError && err.status === 401 ? "Nama pengguna atau kata sandi salah." : teksGalat(err));
       setBusy(false);
     }
   }
