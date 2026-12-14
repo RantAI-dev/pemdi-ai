@@ -29,7 +29,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 
 | ID | Kind | Item | Module | Priority | Status | PR | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `OPS-1` | Task | Token JWT lakehouse (oidc-mock) kedaluwarsa tiap 30 hari dan tidak diperbarui; berikutnya **sekitar 2026-12-13**. Jadwalkan `scripts/portainer.sh token` tiap 21 hari, atau pasang pembaruan otomatis di stack, lalu catat tanggal habisnya di `docs/OPERATIONS.md` | Operasi | P0 | Todo |  | insiden 2026-11-12 |
+| `OPS-1` | Task | Token JWT lakehouse (oidc-mock) kedaluwarsa tiap 30 hari dan tidak diperbarui. Layanan `token-jaga` (`scripts/token-jaga.sh`) memperbaruinya otomatis bila sisa < 9 hari; tinggal deploy stack. Token manual terakhir 2026-12-10, habis 2027-01-09 | Operasi | P0 | In Progress |  | insiden 2026-11-12 |
 | `DOC-1` | Task | Adopsi RantAI guidelines: `AGENTS.md`, gate `scripts/check.sh`, ratchet, protected paths, CI, hook, dokumen produk `docs/core/`, ADR 0001–0003, scaffold Rust | Docs | P1 | Done |  | owner 2026-11-25 |
 | `PORT-0` | Task | Scaffold workspace Rust (7 crate, test boundary, `GET /api/health`, `ApiError` + kode error dibangkitkan) dan catat baseline angka keberhasilan: RAM idle/menjawab dan ukuran image kontainer `app` sekarang | Port | P1 | In Progress |  | `docs/port/README.md` §0 |
 | `PORT-1` | Task | Port `makro-hitung` (laju, lajuBaik, capaian, kategori) ke `pemdi-domain`; paritas 452 kasus | Port | P1 | Done |  | `docs/port/ledger.md` |

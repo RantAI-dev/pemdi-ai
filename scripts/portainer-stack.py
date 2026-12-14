@@ -10,7 +10,7 @@ aplikasi), port host dibuang, dan volume memakai volume eksternal
 pemdi-ai_* yang datanya diunggah lebih dulu. Hasilnya memuat rahasia, jadi
 berkasnya mode 600 dan tidak masuk git.
 """
-import os, subprocess, sys, yaml
+import base64, os, subprocess, sys, yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,6 +75,21 @@ stack["services"]["llm-proxy"] = {
 stack["services"].setdefault("lakehouse-api", {}).setdefault("depends_on", {})
 if isinstance(stack["services"]["lakehouse-api"]["depends_on"], dict):
     stack["services"]["lakehouse-api"]["depends_on"]["llm-proxy"] = {"condition": "service_started"}
+# oidc-mock tokens expire after 30 days and are never renewed; this renews them on the host, so no
+# developer machine has to be on (OPS-1). The script is sent base64-encoded because Compose would
+# read every `$` in it as a variable. The Docker socket gives this container control of the host's
+# Docker, as Portainer has; it has no ports and runs nothing else.
+token_jaga = base64.b64encode((ROOT / "scripts/token-jaga.sh").read_bytes()).decode()
+stack["services"]["token-jaga"] = {
+    "image": "docker:29.10.1-cli",
+    "restart": "unless-stopped",
+    "entrypoint": ["sh", "-c"],
+    "command": [f"echo {token_jaga} | base64 -d > /token-jaga.sh"
+                " && exec sh /token-jaga.sh --harian"],
+    "volumes": [{"type": "bind", "source": "/var/run/docker.sock",
+                 "target": "/var/run/docker.sock"}],
+    "depends_on": {"oidc-mock": {"condition": "service_started"}},
+}
 stack["services"]["tunnel"] = {
     "image": "cloudflare/cloudflared:2026.10.0",
     "restart": "unless-stopped",
