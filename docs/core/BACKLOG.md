@@ -39,7 +39,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `PORT-11` | Task | Port kerangka Indeks Pemdi dan `hitungIndeks` (termasuk nilai sementara dan predikat Permen PANRB 8/2026) ke `pemdi-domain/src/pemdi/`, dengan oracle dan paritas | Port | P1 | Todo |  | ledger §1 |
 | `PORT-12` | Task | Port katalog 68 kebutuhan data (`src/data/kebutuhan.ts`). **Blocked by `PORT-11`** | Port | P1 | Todo |  | ledger §1 |
 | `PORT-13` | Task | Port kerangka Makro/SPM/PROSN (`src/lib/kerangka.ts`, `src/data/kerangka/*`). **Blocked by `PORT-12`** | Port | P1 | Todo |  | ledger §1 |
-| `PORT-14` | Task | Port `spm-hitung` | Port | P1 | Todo |  | ledger §1 |
+| `PORT-14` | Task | Port `spm-hitung` ke `pemdi-domain` (tipe kabel `NilaiSpm` di `pemdi-contracts`); paritas 384 kasus | Port | P1 | Done |  | ledger §1 |
 | `PORT-15` | Task | Port `prosn-hitung` | Port | P2 | Todo |  | ledger §1 |
 | `PORT-10` | Task | Port `seri` dan `terkini` (makro-hitung) setelah kontrak `NilaiMakro` ada di `pemdi-contracts` | Port | P1 | Todo |  | ledger §1 |
 | `PORT-20` | Task | Adapter lakehouse (`src/lib/lakehouse.ts`): login sesi, SQL read-only, upload, copilot NL2SQL stream. **Blocked by `PORT-3`** | Port | P1 | Todo |  | ledger §2 |
@@ -48,7 +48,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `PORT-23` | Task | Adapter berkas sumber dan data Makro/SPM/PROSN (`makro.ts`, `spm.ts`, `prosn.ts`, `berkas.ts`), termasuk whitelist manifest | Port | P1 | Todo |  | ledger §2 |
 | `PORT-24` | Task | Adapter intake (ekstraksi teks PDF/Office, OCR). **Blocked by `DEC-5`** | Port | P1 | Todo |  | ledger §2 |
 | `PORT-25` | Task | Adapter pengguna dan sesi (`users.ts`, `auth.ts`): cookie `pemdi_sesi` tetap kompatibel | Port | P1 | Todo |  | ledger §2 |
-| `FE-1` | Task | Pecah `src/app/dasbor.tsx` (733 baris, dibekukan ratchet) menjadi panel `ringkasan`, `indikator`, `temuan`, `pilih` (bagian a), lalu hapus impor lintas-rute `@/app/dasbor` dan `@/app/dashboard-pemdi/dasbor-pemdi` (bagian b). Spec `specs/fe-1.md` | Frontend | P1 | Todo |  | `docs/port/frontend-audit.md` §7 #1–2 |
+| `FE-1` | Task | Pecah `src/app/dasbor.tsx` (733 baris, dibekukan ratchet) menjadi panel `ringkasan`, `indikator`, `temuan`, `pilih` (bagian a), lalu hapus impor lintas-rute `@/app/dasbor` dan `@/app/dashboard-pemdi/dasbor-pemdi` (bagian b). Spec `specs/fe-1.md`. Bagian (a) selesai: `src/app/dasbor/` menggantikan `dasbor.tsx`; bagian (b) belum | Frontend | P1 | In Progress |  | `docs/port/frontend-audit.md` §7 #1–2 |
 | `FE-2` | Task | Tiga rule aksesibilitas Biome ke nol (`useKeyWithClickEvents`, `noStaticElementInteractions`, `useSemanticElements`: 37 temuan; terbanyak `viz-spm`, `viz-prosn`, `viz-makro`). Spec `specs/fe-2.md`. **Blocked by `FE-4`** (bagian a: gate) | Frontend | P1 | Todo |  | `docs/port/frontend-audit.md` §7 #6 |
 | `FE-3` | Task | Hapus 47 non-null assertion (`!`) tanpa mengubah angka tampil. Spec `specs/fe-3.md`. **Blocked by `TEST-1`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #7 |
 | `FE-4` | Task | Struktur per fitur: `scripts/check-boundaries.ts` + skrip `lint`/`boundaries`/`test` dan penyambungannya ke gate (bagian a), pindahkan `indeks-pemdi` dan `masuk` ke `src/features/` (bagian b), sisa fitur satu PR per fitur (bagian c). Spec `specs/fe-4.md` | Frontend | P1 | Todo |  | `docs/port/frontend-audit.md` §7 #3–5 |
@@ -58,7 +58,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `FE-8` | Task | Satu kosakata status dan satu komponen chip (`components/status.ts`; 5 sumber, `Badge` vs `Chip`). Spec `specs/fe-8.md`. **Blocked by `FE-7`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #9 |
 | `FE-9` | Task | Satu set primitif tampilan: hapus 4 `Judul`, 5 `Baris`, `PageHeader` vs `KepalaHalaman`. Spec `specs/fe-9.md`. **Blocked by `FE-7`** | Frontend | P2 | Todo |  | `docs/port/frontend-audit.md` §7 #10 |
 | `FE-13` | Task | Satu penanganan kesalahan UI: `code` → teks Indonesia di satu tempat (`app/error.tsx`, klien API). Spec `specs/fe-13.md`. **Blocked by `FE-6`** | Frontend | P2 | Done |  | `docs/port/frontend-audit.md` §7 #25 |
-| `TEST-1` | Task | Test karakterisasi TypeScript untuk `hitungIndeks`, `makro-hitung`, `spm-hitung` sebelum disentuh, supaya UI lama terjaga sampai cutover | Platform | P1 | Todo |  | audit guidelines: 0 test |
+| `TEST-1` | Task | Test karakterisasi TypeScript untuk `hitungIndeks`, `makro-hitung`, `spm-hitung` sebelum disentuh, supaya UI lama terjaga sampai cutover | Platform | P1 | Done |  | audit guidelines: 0 test |
 | `AI-1` | Task | Grafik jawaban AI Tubaba kadang menggambar kueri pencarian (mis. hitungan kata kunci), bukan kueri jawaban. Pilih kueri yang relevan, atau tandai kueri eksplorasi | AI Tubaba | P1 | Done |  | tes produksi 2026-11-13 |
 | `SEC-1` | Task | Endpoint LLM produksi masih OpenCode Go (diperuntukkan agent koding). Pindah ke endpoint yang sah untuk produksi atau model lokal. **Blocked by `DEC-3`** | Keamanan | P1 | Todo |  | `docs/REVIEW-PROPOSAL.md` P0-2 |
 | `DATA-1` | Task | Bappeda memverifikasi catatan data: tabel target RPJMD 4.7 vs 4.6, target Gini 2026, SPM 2020 "8,35", penurunan SPM kesehatan 2025 | Data | P1 | Todo |  | `features/kinerja-makro.md`, `features/capaian-spm.md` |

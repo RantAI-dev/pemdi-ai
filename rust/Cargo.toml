@@ -11,6 +11,7 @@ license = "UNLICENSED"
 publish = false
 
 [workspace.dependencies]
+pemdi-domain = { path = "crates/pemdi-domain" }
 pemdi-contracts = { path = "crates/pemdi-contracts" }
 pemdi-ports = { path = "crates/pemdi-ports" }
 pemdi-app = { path = "crates/pemdi-app" }
