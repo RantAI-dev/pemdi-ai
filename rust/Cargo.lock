@@ -290,7 +290,9 @@ name = "pemdi-app"
 version = "0.1.0"
 dependencies = [
  "pemdi-contracts",
+ "pemdi-domain",
  "pemdi-ports",
+ "serde_json",
 ]
 
 [[package]]

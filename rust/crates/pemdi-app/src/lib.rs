@@ -1,6 +1,8 @@
 //! Use cases. Each takes its ports as generic parameters, so tests pass fakes and the composition
 //! root (`pemdi-api`) passes the real adapters.
 
+pub mod spm;
+
 use pemdi_contracts::{Health, HealthStatus};
 use pemdi_ports::Lakehouse;
 
