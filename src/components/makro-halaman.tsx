@@ -16,7 +16,8 @@ import type { DataMakro, IndikatorMakro, NilaiMakro } from "@/lib/makro";
 import { capaian, kategori, laju, lajuBaik, type Kategori } from "@/lib/makro-hitung";
 import { fmtLaju, fmtNilai, fmtPersen, hrefHalaman, labelSumber, PITA_KATEGORI, ringkas, rumusCapaian, RUMUS_LAJU, TAHUN_PILIHAN, warnaKategori } from "@/lib/makro-tampil";
 import { cn } from "@/lib/utils";
-import { ApiError, apiPost } from "@/api/client";
+import { apiPost } from "@/api/client";
+import { teksGalat } from "@/components/galat";
 import type { Narasi } from "@/contracts/narasi";
 
 type Tab = "ringkasan" | "laporan";
@@ -222,7 +223,7 @@ function Laporan({ data, tahun }: { data: DataMakro; tahun: number }) {
       const j = await apiPost<Narasi>("/api/makro/narasi", { indikator: slug, tahun });
       setNarasi((x) => ({ ...x, [slug]: { teks: j.narasi } }));
     } catch (e) {
-      setNarasi((x) => ({ ...x, [slug]: { galat: e instanceof ApiError ? e.message : String(e) } }));
+      setNarasi((x) => ({ ...x, [slug]: { galat: teksGalat(e) } }));
     }
   };
 

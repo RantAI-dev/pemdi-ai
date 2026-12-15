@@ -9,6 +9,7 @@ import { AutoChart, HBar } from "@/components/charts";
 import { chartOf } from "@/lib/tanya-grafik";
 import { cn } from "@/lib/utils";
 import { ApiError, apiPost, apiStream } from "@/api/client";
+import { rujukan, teksGalat } from "@/components/galat";
 import type { EventTanya, JawabanTanya, Row, Saran } from "@/contracts/tanya";
 
 /**
@@ -29,8 +30,8 @@ type Sesi = { id: string; judul: string; pada: string; turns: Turn[] };
 
 /** A stream cut before the answer keeps its old wording; any other failure shows the client's message. */
 function pesanGagal(e: unknown) {
-  if (e instanceof ApiError && e.code === "upstream_failed" && !e.legacyMessage) return "Kopilot berhenti sebelum menjawab.";
-  return e instanceof Error ? e.message : "Gagal.";
+  if (e instanceof ApiError && e.code === "upstream_failed" && !e.legacyMessage) return `Kopilot berhenti sebelum menjawab. ${rujukan(e.requestId)}`;
+  return teksGalat(e);
 }
 
 const KEY = "pemdi-tanya-sesi-v2";

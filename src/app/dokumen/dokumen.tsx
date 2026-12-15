@@ -7,6 +7,7 @@ import { BatangH, Panel, Tip } from "@/components/viz";
 import { Cari, Chip, Corong, KepalaHalaman, kelasField, Pil, Pilihan } from "@/components/viz-bukti";
 import { cn, fmtInt } from "@/lib/utils";
 import { apiGet, apiPost } from "@/api/client";
+import { teksGalat } from "@/components/galat";
 import type { DaftarDokumen as State, Dokumen as Dok, HasilProses } from "@/contracts/dokumen";
 import type { HasilUnggah, Ingest, Preview, PreviewIngest } from "@/contracts/unggah";
 
@@ -40,7 +41,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
     try {
       setState(await apiGet<State>("/api/dokumen"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat.");
+      setError(teksGalat(e));
     }
   }, []);
   React.useEffect(() => void refresh(), [refresh]);
@@ -76,7 +77,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
           );
         }
       } catch (e) {
-        setError(`${file.name}: ${e instanceof Error ? e.message : "gagal"}`);
+        setError(`${file.name}: ${teksGalat(e)}`);
       }
       await refresh();
     }
@@ -89,7 +90,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
       const r = await apiPost<HasilProses>("/api/dokumen", { ids, ulang });
       setPesan(r.diantrekan ? `${r.diantrekan} dokumen masuk antrean AI.` : "Tidak ada dokumen yang perlu diproses.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal.");
+      setError(teksGalat(e));
     }
     void refresh();
   }
@@ -102,7 +103,7 @@ export function Dokumen({ opd, kebutuhan, awal, awalDok }: { opd: string[]; kebu
       setPesan(`Tabel ${r.table} sedang dimuat ke lakehouse; dalam sekitar satu menit bisa ditanyakan di AI Tubaba.`);
       setTabel(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat.");
+      setError(teksGalat(e));
     }
     setBusy("");
   }
