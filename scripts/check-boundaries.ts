@@ -22,13 +22,8 @@ const MURNI = new Set([
   "sumber-tampil",
 ]);
 
-// Impor lintas rute yang sudah ada sebelum aturan 2. Berkurang oleh FE-4 bagian b; jangan ditambah.
-const RUTE_SEMENTARA = new Set([
-  "src/app/indeks/page.tsx @/app/dasbor",
-  "src/app/indikator/page.tsx @/app/dasbor",
-  "src/app/temuan/page.tsx @/app/dasbor",
-  "src/app/page.tsx @/app/dashboard-pemdi/dasbor-pemdi",
-]);
+// Impor lintas rute yang sudah ada sebelum aturan 2. Kosong sejak FE-1 bagian b; jangan ditambah.
+const RUTE_SEMENTARA = new Set<string>([]);
 
 // Tidak ada titik koma atau kutip di antara kata kunci dan `from`, jadi satu cocokan = satu pernyataan.
 const IMPOR = /\b(?:import|export)\s+(type\s+)?(?:[^;"'`]*?\sfrom\s*)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']/g;
