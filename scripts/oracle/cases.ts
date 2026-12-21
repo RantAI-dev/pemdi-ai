@@ -36,6 +36,56 @@ const GEN: Record<string, () => { fn: string; args: unknown[] }[]> = {
     }
     return rows;
   },
+  pemdi: () => {
+    const rows: { fn: string; args: unknown[] }[] = [];
+    // Tabel 4 band edges, just below, the float drifts the TS tests pin, and values outside 1-5.
+    const PITA = [
+      1, 1.4999, 1.5, 2.4999, 2.5, 3.4999, 3.5, 3.9999, 4, 4.9999, 5, 0.9999, 5.0001, 1.4999999999999998,
+      1.5000000000000002, 3.4999999999999996, 5.000000000000001, 0, -0, -1, 6, 10, 1e15, -1e15, 1e-12,
+    ];
+    const semua = (f: (i: number) => number) => Array.from({ length: 20 }, (_, i) => ({ indikator: i + 1, nilai: f(i) }));
+    const hitung = (ns: { indikator: number; nilai: number }[]) => rows.push({ fn: "hitungIndeks", args: [ns] });
+    const ASPEK_IND = [[1, 2], [3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14], [15, 16, 17, 18], [19, 20]];
+
+    rows.push({ fn: "kerangka", args: [] });
+    for (let i = -1; i <= 20; i++) rows.push({ fn: "kriteria", args: [i] });
+    for (const v of PITA) rows.push({ fn: "predikat", args: [v] });
+    for (let i = 0; i < 40; i++) rows.push({ fn: "predikat", args: [Math.round(rnd() * 60000) / 10000] });
+
+    // All 20 scored: one value everywhere, mixed values, and every band edge.
+    for (const v of PITA) hitung(semua(() => v));
+    hitung(semua((i) => (i % 5) + 1));
+    hitung(semua((i) => 5 - (i % 5)));
+    // Nothing, one indicator, one whole aspect, one aspect missing one indicator.
+    hitung([]);
+    for (let no = 1; no <= 20; no++) hitung([{ indikator: no, nilai: pick([1, 2.5, 3, 4.75, 5]) }]);
+    for (const ind of ASPEK_IND) {
+      hitung(ind.map((no) => ({ indikator: no, nilai: pick([1, 2, 3, 4, 5]) })));
+      hitung(semua((i) => (i % 5) + 1).filter((x) => x.indikator !== ind[ind.length - 1]));
+    }
+    // Unknown indicators count in terisi; a repeated indicator keeps its last value.
+    for (const u of [0, 21, 99, 1000]) {
+      hitung([{ indikator: u, nilai: 5 }]);
+      hitung([...semua(() => 3), { indikator: u, nilai: 1 }]);
+    }
+    hitung([...semua((i) => (i % 5) + 1), { indikator: 1, nilai: 5 }]);
+    hitung([{ indikator: 7, nilai: 1 }, { indikator: 7, nilai: 4 }, { indikator: 19, nilai: 2 }, { indikator: 7, nilai: 2 }]);
+
+    // Random subsets, in random order, with grid, decimal, edge and out-of-range values.
+    const val = () => pick([1, 2, 3, 4, 5, 1.5, 2.5, 3.5, 4.5, Math.round((1 + rnd() * 4) * 10000) / 10000, pick(PITA)]);
+    for (let i = 0; i < 260; i++) {
+      const lengkap = rnd() < 0.35;
+      const ns = semua(val).filter(() => lengkap || rnd() < 0.6);
+      if (rnd() < 0.15) ns.push({ indikator: pick([0, 21, 50]), nilai: val() });
+      if (rnd() < 0.15) ns.push({ indikator: 1 + Math.floor(rnd() * 20), nilai: val() });
+      for (let j = ns.length - 1; j > 0; j--) {
+        const k = Math.floor(rnd() * (j + 1));
+        [ns[j], ns[k]] = [ns[k] as (typeof ns)[number], ns[j] as (typeof ns)[number]];
+      }
+      hitung(ns);
+    }
+    return rows;
+  },
   "spm-hitung": () => {
     const rows: { fn: string; args: unknown[] }[] = [];
     const BIDANG: Record<string, string> = { a: "x", b: "x", c: "y" };

@@ -14,6 +14,7 @@ cd "$(git rev-parse --show-toplevel)" || exit
 parity_test() {
   case "$1" in
     makro-hitung) crate=pemdi-domain test=parity_makro ;;
+    pemdi) crate=pemdi-domain test=parity_pemdi ;;
     spm-hitung) crate=pemdi-domain test=parity_spm ;;
     *) return 1 ;;
   esac
