@@ -36,7 +36,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `PORT-2` | Task | `scripts/oracle/unseen.sh <modul>`: bangkitkan kasus dengan seed acak dan jalankan test paritas di atasnya, untuk review slice | Port | P1 | Done |  | `docs/port/README.md` §5 |
 | `PORT-3` | Task | Oracle untuk modul ber-I/O: rekam permintaan/respons lakehouse dan LLM (rahasia dan data pribadi dihapus) menjadi case file; putar ulang di test adapter Rust | Port | P1 | Todo |  | port-code §2 |
 | `PORT-4` | Task | Pembangkit tipe TypeScript dari `pemdi-contracts` dan pengecekannya di gate. **Blocked by `DEC-2`** | Port | P1 | Todo |  | ADR 0003 |
-| `PORT-11` | Task | Port kerangka Indeks Pemdi dan `hitungIndeks` (termasuk nilai sementara dan predikat Permen PANRB 8/2026) ke `pemdi-domain/src/pemdi/`, dengan oracle dan paritas | Port | P1 | Todo |  | ledger §1 |
+| `PORT-11` | Task | Port kerangka Indeks Pemdi dan `hitungIndeks` (termasuk nilai sementara dan predikat Permen PANRB 8/2026) ke `pemdi-domain/src/pemdi/`, dengan oracle dan paritas 420 kasus | Port | P1 | Done |  | ledger §1 |
 | `PORT-12` | Task | Port katalog 68 kebutuhan data (`src/data/kebutuhan.ts`). **Blocked by `PORT-11`** | Port | P1 | Todo |  | ledger §1 |
 | `PORT-13` | Task | Port kerangka Makro/SPM/PROSN (`src/lib/kerangka.ts`, `src/data/kerangka/*`). **Blocked by `PORT-12`** | Port | P1 | Todo |  | ledger §1 |
 | `PORT-14` | Task | Port `spm-hitung` ke `pemdi-domain` (tipe kabel `NilaiSpm` di `pemdi-contracts`); paritas 384 kasus | Port | P1 | Done |  | ledger §1 |
