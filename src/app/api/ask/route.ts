@@ -25,29 +25,32 @@ export async function POST(req: Request) {
     if (!messages.length || messages[messages.length - 1].role !== "user") {
       return NextResponse.json({ error: "Pertanyaan kosong." }, { status: 400 });
     }
-    const upstream = await lhFetch("/api/ai/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages, context: schemaContext(await userTables()), tools: TOOLS, stream: true }),
-      signal: req.signal,
-    });
-    if (!upstream.ok || !upstream.body) {
-      const b = (await upstream.json().catch(() => ({}))) as Body;
-      return NextResponse.json({ error: [b.error, b.detail, b.hint].filter(Boolean).join(" ") || `Kopilot menjawab ${upstream.status}.` }, { status: upstream.status });
-    }
-
-    const reader = upstream.body.getReader();
     const dec = new TextDecoder();
     const enc = new TextEncoder();
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         const send = (o: unknown) => controller.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
-        // Cloudflare drops a response that stays silent for 100 s, and the model can think longer than that
-        // between steps on a hard question. A ping every 15 s keeps the line open; the page ignores it.
+        // Cloudflare drops a response that stays silent for 100 s, and the copilot can take longer than that
+        // before its first byte or between steps. So the response starts at once and a ping every 15 s keeps
+        // the line open; the page ignores it.
+        send({ type: "ping" });
         const detak = setInterval(() => send({ type: "ping" }), 15_000);
         let adaTeks = false;
         let buf = "";
         try {
+          const upstream = await lhFetch("/api/ai/chat", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ messages, context: schemaContext(await userTables()), tools: TOOLS, stream: true }),
+            signal: req.signal,
+          });
+          if (!upstream.ok || !upstream.body) {
+            const b = (await upstream.json().catch(() => ({}))) as Body;
+            send({ type: "error", error: [b.error, b.detail, b.hint].filter(Boolean).join(" ") || `Kopilot menjawab ${upstream.status}.` });
+            return;
+          }
+          reader = upstream.body.getReader();
           for (;;) {
             const { done, value } = await reader.read();
             if (done) break;
@@ -76,11 +79,11 @@ export async function POST(req: Request) {
           send({ type: "error", error: e instanceof Error ? e.message : "Sambungan ke kopilot terputus." });
         } finally {
           clearInterval(detak);
+          controller.close();
         }
-        controller.close();
       },
       cancel() {
-        void reader.cancel();
+        void reader?.cancel();
       },
     });
     return new Response(stream, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-cache" } });
