@@ -3,7 +3,7 @@ import { ASPEK, INDIKATOR } from "@/data/pemdi";
 import { getOpd, getSurveiPerIndikator, getSurveiTotal } from "@/lib/data";
 import { llmConfigured } from "@/lib/llm";
 import { getPipeline } from "@/lib/ringkasan";
-import type { DasborData } from "@/app/dasbor";
+import type { DasborData } from "@/features/indeks-pemdi";
 
 export async function muatDasbor(): Promise<DasborData> {
   const [p, opd, survei, perInd] = await Promise.all([getPipeline(), getOpd(), getSurveiTotal(), getSurveiPerIndikator()]);

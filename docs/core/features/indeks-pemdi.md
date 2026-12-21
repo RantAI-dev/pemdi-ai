@@ -60,7 +60,7 @@ bila sinkronisasi belum selesai.
 | Hal | Di mana |
 | --- | --- |
 | Halaman | `src/app/indeks/page.tsx`, `src/app/indikator/page.tsx`, `src/app/temuan/page.tsx` |
-| Tampilan | `src/app/dasbor.tsx` (satu komponen untuk tiga tab; berkas beku, hanya boleh menyusut) |
+| Tampilan | `src/features/indeks-pemdi/dasbor/` (satu komponen untuk tiga tab, dipecah per panel; permukaan publik `src/features/indeks-pemdi/index.ts`) |
 | Data | `src/lib/dasbor-data.ts`, `src/lib/ringkasan.ts`, `src/lib/kerangka-data.ts` |
 | Hitungan resmi | `hitungIndeks` dan `predikat` di `src/data/pemdi.ts` |
 | Sumber | `data/penilaian.json`, registry `data/dokumen.json`, tabel `pemdi_survei` dan `pemdi_opd` |

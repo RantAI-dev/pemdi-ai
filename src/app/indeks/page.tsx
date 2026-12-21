@@ -1,4 +1,4 @@
-import { Dasbor } from "@/app/dasbor";
+import { Dasbor } from "@/features/indeks-pemdi";
 import { muatDasbor } from "@/lib/dasbor-data";
 
 export const dynamic = "force-dynamic";

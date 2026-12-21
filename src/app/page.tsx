@@ -1,4 +1,4 @@
-import { DasborPemdi } from "@/app/dashboard-pemdi/dasbor-pemdi";
+import { DasborPemdi } from "@/features/beranda";
 import { muatDasborPemdi } from "@/lib/dasbor-pemdi";
 import { muatMakro } from "@/lib/makro";
 import { muatProsn } from "@/lib/prosn";
