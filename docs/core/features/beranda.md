@@ -57,7 +57,7 @@ dan SPM karena keduanya belum disinkronkan ke lakehouse ([DATA-2](../BACKLOG.md)
 | Hal | Di mana |
 | --- | --- |
 | Halaman | `src/app/page.tsx` |
-| Tampilan | `src/app/dashboard-pemdi/dasbor-pemdi.tsx` |
+| Tampilan | `src/features/beranda/dasbor-pemdi.tsx` |
 | Data | `src/lib/dasbor-pemdi.ts` (kerangka + `data/penilaian.json`), `src/lib/makro.ts`, `src/lib/spm.ts` |
 | Sumber angka | `src/data/kerangka/*`, `src/data/makro/nilai.json`, `src/data/spm/nilai.json` |
 | Judul kerangka | `src/data/kerangka/index.ts`; kerangka yang disembunyikan tidak ikut dihitung |
