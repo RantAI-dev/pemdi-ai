@@ -31,7 +31,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `OPS-1` | Task | Token JWT lakehouse (oidc-mock) kedaluwarsa tiap 30 hari dan tidak diperbarui. Layanan `token-jaga` (`scripts/token-jaga.sh`) memperbaruinya otomatis bila sisa < 9 hari; tinggal deploy stack. Token manual terakhir 2026-12-10, habis 2027-01-09 | Operasi | P0 | In Progress |  | insiden 2026-11-12 |
 | `DOC-1` | Task | Adopsi RantAI guidelines: `AGENTS.md`, gate `scripts/check.sh`, ratchet, protected paths, CI, hook, dokumen produk `docs/core/`, ADR 0001–0003, scaffold Rust | Docs | P1 | Done |  | owner 2026-11-25 |
-| `PORT-0` | Task | Scaffold workspace Rust (7 crate, test boundary, `GET /api/health`, `ApiError` + kode error dibangkitkan) dan catat baseline angka keberhasilan: RAM idle/menjawab dan ukuran image kontainer `app` sekarang | Port | P1 | In Progress |  | `docs/port/README.md` §0 |
+| `PORT-0` | Task | Scaffold workspace Rust (7 crate, test boundary, `GET /api/health`, `ApiError` + kode error dibangkitkan) dan catat baseline angka keberhasilan: RAM idle/menjawab dan ukuran image kontainer `app` sekarang; baseline di `docs/port/README.md` §0 | Port | P1 | Done |  | `docs/port/README.md` §0 |
 | `PORT-1` | Task | Port `makro-hitung` (laju, lajuBaik, capaian, kategori) ke `pemdi-domain`; paritas 452 kasus | Port | P1 | Done |  | `docs/port/ledger.md` |
 | `PORT-2` | Task | `scripts/oracle/unseen.sh <modul>`: bangkitkan kasus dengan seed acak dan jalankan test paritas di atasnya, untuk review slice | Port | P1 | Done |  | `docs/port/README.md` §5 |
 | `PORT-3` | Task | Oracle untuk modul ber-I/O: rekam permintaan/respons lakehouse dan LLM (rahasia dan data pribadi dihapus) menjadi case file; putar ulang di test adapter Rust | Port | P1 | Todo |  | port-code §2 |
@@ -69,7 +69,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | ID | Kind | Item | Module | Priority | Status | PR | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PORT-30` | Task | Use case tabel dan konteks skema NL2SQL (`tables.ts`, `user-tables.ts`, `data.ts`, `api.ts`). **Blocked by `PORT-20`** | Port | P2 | Todo |  | ledger §3 |
-| `PORT-31` | Task | Use case kebutuhan dan bukti. **Blocked by `PORT-12`, `PORT-22`** | Port | P2 | Todo |  | ledger §3 |
+| `PORT-31` | Task | Use case kebutuhan dan bukti, termasuk port `indikatorUntukKode` (ledger §1; `PORT-11` tidak mencakupnya). **Blocked by `PORT-12`, `PORT-22`** | Port | P2 | Todo |  | ledger §3 |
 | `PORT-32` | Task | Use case ringkasan dan dasbor Pemdi. **Blocked by `PORT-13`, `PORT-22`** | Port | P2 | Todo |  | ledger §3 |
 | `PORT-33` | Task | Use case dasbor data (dengan narasi LLM). **Blocked by `PORT-21`, `PORT-32`** | Port | P2 | Todo |  | ledger §3 |
 | `PORT-34` | Task | Use case estimasi nilai (penilaian AI). **Blocked by `PORT-21`, `PORT-31`** | Port | P2 | Todo |  | ledger §3 |

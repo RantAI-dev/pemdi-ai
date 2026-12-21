@@ -76,6 +76,9 @@ Daftar "what differs" yang berlaku, spesifik:
       tetap mengembalikan struktur kosong seperti TS.
 - [ ] Dua string SQL (`dimintaPerKode`, `getBuktiIndikator`) sama byte dengan sumber TS (konstanta di
       test).
+- [ ] `indikatorUntukKode` di `pemdi-domain` (`src/pemdi/kode.rs`): `tests/parity/pemdi-kode.cases`
+      memuat ke-38 pola `KODE_INDIKATOR` plus kode tak dikenal dan kosong, dan urutan pola tetap
+      (pola pertama yang cocok menang, mis. `t1_30` → `[17]`, seperti `src/data/pemdi.test.ts`).
 - [ ] Baris ledger `PORT-31` **parity green**; perbedaan di
       [differences.md](../../port/differences.md).
 - [ ] `scripts/check.sh` PASS.

@@ -31,6 +31,15 @@ mencatat baseline):
 3. Nol selisih angka di dasbor: setiap case paritas lolos, dan pembandingan bayangan (§7) tidak
    mencatat selisih selama 7 hari.
 
+Baseline (`PORT-0`, 2026-12-21, kontainer `pemdi-ai-app-1`, image `pemdi-ai/app:202611050246`,
+dibaca lewat Docker API Portainer; memori = `usage` − `inactive_file`, sama dengan `docker stats`):
+
+| Ukuran | Nilai | Target Rust |
+|---|---|---|
+| Memori idle | 114 MB (stabil 02:07–02:19 UTC) | ≤ 57 MB |
+| Memori saat AI Tubaba menjawab | puncak 162 MB (satu pertanyaan, 02:20–02:23 UTC, sampel tiap ±3 dtk) | ≤ 81 MB |
+| Ukuran image | 1,69 GB (1.694.007.614 byte, 18 layer) | < 100 MB |
+
 ## 1. Bekukan sisi luar
 
 Selama porting, yang dilihat pemanggil tidak berubah: bentuk respons `/api/*`, nama variabel
