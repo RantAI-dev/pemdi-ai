@@ -5,7 +5,8 @@ import { DaftarBatang, Sementara, SkalaPredikat } from "@/components/viz-indeks"
 import { predikat } from "@/data/pemdi";
 import { fmtDec, fmtInt, fmtPct } from "@/lib/utils";
 import { Baris, Judul, Kosong, Tautan } from "../bagian";
-import { type AspekTampil, type DasborData, type Hasil, type PerInd, pendek, pendekAspek, STATUS, WARNA } from "../jenis";
+import type { AspekTampil, DasborData, Hasil, PerInd } from "../jenis";
+import { pendek, pendekAspek, STATUS, WARNA } from "../tampil";
 import { KartuTemuan } from "../kartu-temuan";
 
 export function Ringkasan({

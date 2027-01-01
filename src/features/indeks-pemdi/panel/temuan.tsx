@@ -2,7 +2,8 @@ import { Panel, PetaPanas, Tip } from "@/components/viz";
 import { DaftarBatang } from "@/components/viz-indeks";
 import { fmtInt } from "@/lib/utils";
 import { Judul, Kosong } from "../bagian";
-import { type DasborData, pendek, WARNA } from "../jenis";
+import type { DasborData } from "../jenis";
+import { pendek, WARNA } from "../tampil";
 import { KartuTemuan } from "../kartu-temuan";
 
 export function TabTemuan({
