@@ -1,0 +1,41 @@
+{
+  "nama": "hapus-204",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "deleteUpload",
+    "args": [
+      "unggahan-uji-1"
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/uploads/unggahan-uji-1",
+      "requestHeaders": {
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": null,
+      "status": 204,
+      "responseHeaders": {},
+      "responseBody": null
+    }
+  ],
+  "keluar": null
+}

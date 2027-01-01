@@ -1,0 +1,68 @@
+{
+  "nama": "chat-ok",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "chat",
+    "args": [
+      [
+        {
+          "role": "user",
+          "content": "Berapa jumlah baris contoh?"
+        }
+      ],
+      "Tabel contoh_tabel berisi kode dan nilai."
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/chat",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": "{\"messages\":[{\"role\":\"user\",\"content\":\"Berapa jumlah baris contoh?\"}],\"context\":\"Tabel contoh_tabel berisi kode dan nilai.\",\"tools\":[\"run_sql\",\"list_datasets\",\"describe_dataset\",\"lakehouse_overview\"]}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json"
+      },
+      "responseBody": "{\"answer\":\"Ada 2 baris.\",\"toolTrace\":[{\"tool\":\"run_sql\",\"args\":{\"sql\":\"SELECT count() AS n FROM contoh_tabel\"},\"ok\":true,\"result\":{\"rows\":[{\"n\":2}]}}]}"
+    }
+  ],
+  "keluar": {
+    "answer": "Ada 2 baris.",
+    "toolTrace": [
+      {
+        "tool": "run_sql",
+        "args": {
+          "sql": "SELECT count() AS n FROM contoh_tabel"
+        },
+        "ok": true,
+        "result": {
+          "rows": [
+            {
+              "n": 2
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
