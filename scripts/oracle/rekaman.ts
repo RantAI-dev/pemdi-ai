@@ -54,9 +54,15 @@ export function rahasiaDari(env: Record<string, string | undefined>): Rahasia {
   });
 }
 
-/** Nilai yang sama sebagaimana tampil di dalam string JSON dan di dalam query. */
+/** Nilai yang sama sebagaimana tampil di dalam query dan di dalam string JSON, sampai enam kali bersarang. */
 function bentuk(nilai: string): string[] {
-  return [nilai, JSON.stringify(nilai).slice(1, -1), encodeURIComponent(nilai)];
+  const hasil = new Set([encodeURIComponent(nilai), nilai]);
+  let v = nilai;
+  for (let i = 0; i < 6; i++) {
+    v = JSON.stringify(v).slice(1, -1);
+    hasil.add(v);
+  }
+  return [...hasil];
 }
 
 export function redaksiTeks(teks: string, rahasia: Rahasia): string {
@@ -73,9 +79,9 @@ function redaksiJson(teks: string, rahasia: Rahasia): string {
   } catch {
     return teks.replace(POLA_ESCAPE, `$1${DIHILANGKAN}`);
   }
-  if (isi === null || typeof isi !== "object") return teks;
   const bersih = JSON.stringify(redaksiNilai(isi, rahasia));
-  return bersih === JSON.stringify(isi) ? teks : bersih;
+  // JSON.parse membuang kunci ganda tanpa tanda, jadi teks aslinya masih bisa memuat rahasia.
+  return bersih === JSON.stringify(isi) && !POLA_ESCAPE.test(teks) ? teks : bersih;
 }
 
 /** Redaksi nilai JSON; sama dengan redaksi badan respons, supaya `keluar` cocok saat diputar ulang. */
@@ -84,7 +90,7 @@ export function redaksiNilai(v: unknown, rahasia: Rahasia): unknown {
   if (Array.isArray(v)) return v.map((x) => redaksiNilai(x, rahasia));
   if (v === null || typeof v !== "object") return v;
   return Object.fromEntries(
-    Object.entries(v).map(([k, x]) => [k, KUNCI.test(k) && typeof x === "string" ? DIHILANGKAN : redaksiNilai(x, rahasia)]),
+    Object.entries(v).map(([k, x]) => [redaksiTeks(k, rahasia), KUNCI.test(k) && typeof x === "string" ? DIHILANGKAN : redaksiNilai(x, rahasia)]),
   );
 }
 

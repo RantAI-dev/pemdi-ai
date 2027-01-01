@@ -74,6 +74,40 @@ test("redaksi teks log tidak menyisakan ekor rahasia yang memuat tanda kutip", (
   expect(redaksiTeks('log \\"token\\":\\"<dihilangkan>\\",\\"password\\": \\"ekor\\"', [])).not.toContain("ekor");
 });
 
+test("redaksi menemukan rahasia di setiap susunan JSON bersarang", () => {
+  const dalam = JSON.stringify({ password: "ekor" });
+  const susunan: Record<string, string> = {
+    "string JSON di tingkat atas": JSON.stringify(dalam),
+    "di dalam nama kunci": JSON.stringify({ [dalam]: 1 }),
+    "kunci ganda, yang pertama hilang saat diurai": `{"a":${JSON.stringify(dalam)},"a":1}`,
+    "kunci ganda di tingkat kedua": JSON.stringify({ b: `{"a":${JSON.stringify(dalam)},"a":1}` }),
+  };
+  // Setiap bungkus diterapkan sampai empat tingkat, dalam semua urutan.
+  const bungkus: ((t: string) => string)[] = [
+    (t) => JSON.stringify(t),
+    (t) => JSON.stringify({ isi: t }),
+    (t) => JSON.stringify([1, t]),
+    (t) => JSON.stringify({ [t]: null }),
+    (t) => `{"a":${JSON.stringify(t)},"a":0}`,
+    (t) => `log: ${t} selesai`,
+  ];
+  let tingkat = [dalam];
+  for (let n = 1; n <= 4; n++) {
+    tingkat = tingkat.flatMap((t) => bungkus.map((b) => b(t)));
+    tingkat.forEach((t, i) => { susunan[`${n}.${i}`] = t; });
+  }
+  const bocor = Object.entries(susunan).filter(([, t]) => redaksiTeks(t, []).includes("ekor"));
+  expect(bocor.slice(0, 5)).toEqual([]);
+  // Nilai env rahasia yang ter-escape berkali-kali di teks log, di bawah kunci yang tidak dikenal.
+  let log = 'x "ekor"\n';
+  for (let n = 1; n <= 5; n++) {
+    log = JSON.stringify({ catatan: log });
+    expect(redaksiTeks(`log: ${log} selesai`, [["LLM_KEY", '"ekor"\n']])).not.toContain("ekor");
+  }
+  const berubah = Object.entries(susunan).filter(([, t]) => redaksiTeks(redaksiTeks(t, []), []) !== redaksiTeks(t, []));
+  expect(berubah.slice(0, 5)).toEqual([]);
+});
+
 test("menolak membaca rekaman yang belum diredaksi atau terpotong", async () => {
   const ubah = (f: (r: Rekaman) => void): string => {
     const r = JSON.parse(isi("lakehouse", "query-ok")) as Rekaman;
