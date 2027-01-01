@@ -9,6 +9,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { angka, laju } from "@/components/format";
 import { InfoTip, Tip } from "@/components/viz";
 import { Baris, ChipKategori, ChipSumber, DaftarSumber, GarisPersen, Judul, Pisah, SumberRingkasan } from "@/components/viz-laporan";
 import type { SumberMakro } from "@/lib/makro";
@@ -124,7 +125,7 @@ export function LajuSpm({ r, className }: { r: Pick<RingkasSpm, "laju" | "selisi
   if (r.laju == null) return <span className={cn("text-xs text-muted-foreground", className)}>laju –</span>;
   const Ikon = r.laju > 0 ? ArrowUpRight : r.laju < 0 ? ArrowDownRight : ArrowRight;
   const warna = r.laju === 0 ? "var(--viz-ink)" : r.laju > 0 ? "var(--status-good)" : "var(--status-serious)";
-  const teks = `${r.laju > 0 ? "+" : r.laju < 0 ? "−" : "±"}${Math.abs(r.laju).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  const teks = laju(r.laju);
   return (
     <Tip
       className={className}
@@ -374,7 +375,7 @@ export function PetaSpm({ data, tahun, kolom, bidang: pilihBidang, satuKolom }: 
         )}
         style={v == null ? undefined : { backgroundColor: `color-mix(in oklab, ${WARNA_SPM} ${isiSel(v)}%, transparent)`, color: isiSel(v) > 60 ? "white" : undefined }}
       >
-        {v == null ? "–" : v >= 100 ? "100" : v.toLocaleString("id-ID", { maximumFractionDigits: 1 })}
+        {v != null && v >= 100 ? "100" : angka(v, 1)}
         {v != null && v < 90 ? <span className="absolute right-1 top-1 size-1.5 rounded-full ring-1 ring-card" style={{ background: "var(--status-serious)" }} /> : null}
       </button>
     </Tip>

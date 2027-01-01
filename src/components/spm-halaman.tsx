@@ -8,6 +8,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { laju } from "@/components/format";
 import { Panel, Tip } from "@/components/viz";
 import { BilahBagian, Pil } from "@/components/viz-bukti";
 import { AlatLaporan, Baris, GarisPersen, Judul, KepalaCetak, KepalaDasbor, kepala, Pisah, sel, unduhExcel, urlPenuh, useParamUrl } from "@/components/viz-laporan";
@@ -220,7 +221,6 @@ function Sel({ r, data, lalu }: { r: RingkasSpm; data: DataSpm; lalu?: boolean }
 }
 
 const warnaLaju = (l: number | null) => (l == null || l === 0 ? undefined : l > 0 ? "var(--status-good)" : "var(--status-serious)");
-const fmtL = (l: number | null) => (l == null ? "–" : `${l > 0 ? "+" : l < 0 ? "−" : "±"}${Math.abs(l).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`);
 
 function Cetak({ baris, data }: { baris: NilaiSpm[]; data: DataSpm }) {
   const n = baris[0];
@@ -353,7 +353,7 @@ export function LaporanSpm({ data, tahun }: { data: DataSpm; tahun: number }) {
                       <Sel r={r} data={data} />
                     </td>
                     <td className={cn(sel, "text-right font-semibold tabular-nums")} style={{ color: warnaLaju(r.laju) }}>
-                      {fmtL(r.laju)}
+                      {laju(r.laju)}
                     </td>
                     <td className={sel}>{r.capaian == null ? <span className="text-[11px] text-muted-foreground">belum ada data</span> : <KategoriSpmChip k={r.kategori} kecil />}</td>
                     <td className={sel}>
@@ -423,7 +423,7 @@ export function LaporanSpm({ data, tahun }: { data: DataSpm; tahun: number }) {
                   })}
                   <td className={cn(sel, "text-right font-semibold tabular-nums")} style={{ color: warnaLaju(r.laju) }}>
                     <Tip isi={`Selisih ${fmtPoin(r.selisih)}. ${RUMUS_LAJU_SPM}`}>
-                      <span className="cursor-help">{fmtL(r.laju)}</span>
+                      <span className="cursor-help">{laju(r.laju)}</span>
                     </Tip>
                   </td>
                   <td className={sel}>
@@ -450,7 +450,7 @@ export function LaporanSpm({ data, tahun }: { data: DataSpm; tahun: number }) {
                 );
               })}
               <td className={cn(sel, "text-right font-semibold tabular-nums")} style={{ color: warnaLaju(kab.laju) }}>
-                {fmtL(kab.laju)}
+                {laju(kab.laju)}
               </td>
               <td className={sel}>
                 <div className="flex flex-wrap gap-1">

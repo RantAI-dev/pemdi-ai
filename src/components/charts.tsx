@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as echarts from "echarts";
 import { useTheme } from "next-themes";
+import { angka, desimal, potong } from "@/components/format";
 
 /**
  * Charts, drawn with Apache ECharts the way the lakehouse console draws its
@@ -72,7 +73,6 @@ function EChart({ option, height, onPick }: { option: echarts.EChartsOption; hei
 }
 
 const GRID = { left: 8, right: 24, top: 12, bottom: 8, containLabel: true };
-const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 export type Datum = { name: string; value: number | null; note?: string };
 
@@ -108,14 +108,14 @@ export function HBar({
         formatter: (p: unknown) => {
           const i = (p as { dataIndex: number }[])[0].dataIndex;
           const d = rows[i];
-          return `${d.name}<br/><b>${d.value == null ? "belum ada" : d.value.toLocaleString("id-ID") + unit}</b>${d.note ? `<br/>${d.note}` : ""}`;
+          return `${d.name}<br/><b>${d.value == null ? "belum ada" : angka(d.value, 3) + unit}</b>${d.note ? `<br/>${d.note}` : ""}`;
         },
       },
       xAxis: { type: "value", max, axisLabel: { color: ink.text, fontSize: 11 }, splitLine: { lineStyle: { color: ink.split } } },
       yAxis: {
         type: "category",
         data: rows.map((d) => d.name),
-        axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => short(v, labelWidth) },
+        axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => potong(v, labelWidth) },
         axisLine: { lineStyle: { color: ink.split } },
         axisTick: { show: false },
       },
@@ -125,7 +125,7 @@ export function HBar({
           data: rows.map((d) => ({ value: d.value, itemStyle: { opacity: selected && d.name !== selected ? 0.3 : 1 } })),
           barMaxWidth: 14,
           itemStyle: { color: ink.blue, borderRadius: [0, 4, 4, 0] },
-          label: { show: rows.length <= 24, position: "right", color: ink.text, fontSize: 11, formatter: (p) => (p.value == null ? "" : `${(p.value as number).toLocaleString("id-ID")}${unit}`) },
+          label: { show: rows.length <= 24, position: "right", color: ink.text, fontSize: 11, formatter: (p) => (p.value == null ? "" : `${angka(p.value as number, 3)}${unit}`) },
         },
       ],
     };
@@ -156,7 +156,7 @@ export function StackedHBar({
       yAxis: {
         type: "category",
         data: cats,
-        axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => short(v, labelWidth) },
+        axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => potong(v, labelWidth) },
         axisLine: { lineStyle: { color: ink.split } },
         axisTick: { show: false },
       },
@@ -241,7 +241,7 @@ export function Heatmap({
         },
       },
       xAxis: { type: "category", data: cols, position: "top", axisLabel: { color: ink.text, fontSize: 11 }, axisLine: { show: false }, axisTick: { show: false }, splitArea: { show: false } },
-      yAxis: { type: "category", data: ys, axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => short(v, labelWidth) }, axisLine: { show: false }, axisTick: { show: false } },
+      yAxis: { type: "category", data: ys, axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => potong(v, labelWidth) }, axisLine: { show: false }, axisTick: { show: false } },
       visualMap: {
         min: 0,
         max,
@@ -279,7 +279,7 @@ export function AutoChart({ labels, values, name, line }: { labels: string[]; va
       xAxis: {
         type: "category",
         data: labels,
-        axisLabel: { color: ink.text, fontSize: 11, interval: labels.length > 14 ? "auto" : 0, rotate: labels.length > 8 ? 30 : 0, formatter: (v: string) => short(v, 18) },
+        axisLabel: { color: ink.text, fontSize: 11, interval: labels.length > 14 ? "auto" : 0, rotate: labels.length > 8 ? 30 : 0, formatter: (v: string) => potong(v, 18) },
         axisLine: { lineStyle: { color: ink.split } },
         axisTick: { show: false },
       },
@@ -324,7 +324,7 @@ export function Gauge({ value, label, height = 220 }: { value: number | null; la
             color: ink.strong,
             fontSize: 40,
             fontWeight: 600,
-            formatter: (v: number) => (value == null ? "–" : v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
+            formatter: (v: number) => (value == null ? "–" : desimal(v)),
           },
           data: [{ value: value ?? 1, name: label }],
         },
@@ -352,7 +352,7 @@ export function StatusStack({ categories, series, labelWidth = 30 }: { categorie
       yAxis: {
         type: "category",
         data: [...categories].reverse(),
-        axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => short(v, labelWidth) },
+        axisLabel: { color: ink.text, fontSize: 11, formatter: (v: string) => potong(v, labelWidth) },
         axisLine: { lineStyle: { color: ink.split } },
         axisTick: { show: false },
       },

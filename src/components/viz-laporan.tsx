@@ -11,6 +11,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ChevronRight, Download, ExternalLink, FileSpreadsheet, FileText, Printer } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { persenTetap, potong, ukuranKb } from "@/components/format";
 import { InfoTip, Panel, Tip, TipCard } from "@/components/viz";
 import { Chip, Pil } from "@/components/viz-bukti";
 import type { SumberMakro } from "@/lib/makro";
@@ -247,8 +248,6 @@ export function KepalaCetak({ judul, sub }: { judul: string; sub: string }) {
 
 export type TitikPersen = { tahun: number; nilai: number | null };
 
-const fmtP = (v: number, d = 2) => `${v.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
-
 /** A percentage over the years as a sparkline, the selected year marked. */
 export function GarisPersen({ titik, tahun, warna, tinggi = 40, maks = 100 }: { titik: TitikPersen[]; tahun?: number; warna: string; tinggi?: number; maks?: number }) {
   const rows = titik.filter((t) => t.nilai != null);
@@ -265,7 +264,7 @@ export function GarisPersen({ titik, tahun, warna, tinggi = 40, maks = 100 }: { 
             const r = payload?.[0]?.payload as TitikPersen | undefined;
             return active && r ? (
               <TipCard>
-                <Baris k={r.tahun} v={r.nilai == null ? "–" : fmtP(r.nilai)} />
+                <Baris k={r.tahun} v={persenTetap(r.nilai)} />
               </TipCard>
             ) : null;
           }}
@@ -313,7 +312,7 @@ export function TrenPersen({
       if (!row || row.tahun !== akhir[d.key] || p.x == null || p.y == null || deret.length < 2) return null;
       return (
         <text x={Number(p.x) + 8} y={Number(p.y) + (i === deret.length - 1 ? 16 : -4)} fontSize={11} fill="var(--viz-ink)" fontWeight={i === deret.length - 1 ? 600 : 400}>
-          {d.nama.length > 14 ? `${d.nama.slice(0, 13)}…` : d.nama}
+          {potong(d.nama, 14)}
         </text>
       );
     };
@@ -333,7 +332,7 @@ export function TrenPersen({
             <svg width="16" height="6" aria-hidden>
               <line x1="0" y1="3" x2="16" y2="3" stroke="var(--viz-ink)" strokeWidth={1.5} strokeDasharray="4 3" />
             </svg>
-            Target {fmtP(target, 0)}
+            Target {persenTetap(target, 0)}
           </span>
         ) : null}
       </div>
@@ -376,7 +375,6 @@ const kelasTombol = "inline-flex h-7 items-center gap-1 rounded-lg border border
 
 export type GrupSumber = { nama: string; sumber: SumberMakro[] };
 
-const ukuran = (kb: number | null) => (kb == null ? "–" : kb >= 1024 ? `${(kb / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB` : `${kb} KB`);
 const ikonBerkas = (s: SumberMakro) => (s.jenis === "dokumen" && /\.xlsx?$/i.test(s.judul) ? FileSpreadsheet : FileText);
 
 /**
@@ -471,7 +469,7 @@ export function DaftarSumber({
                       <Tip isi={n ? (infoJumlah?.(n) ?? `${n} ${satuan} di dasbor ini dikutip dari berkas ini.`) : "Belum ada angka yang dikutip; dokumen pendukung."}>
                         <span className={cn("w-16 cursor-help text-right tabular-nums", n && "font-medium text-foreground")}>{n ? `${fmtInt(n)} ${satuan}` : "pendukung"}</span>
                       </Tip>
-                      <span className="w-14 text-right tabular-nums">{ukuran(s.ukuranKb)}</span>
+                      <span className="w-14 text-right tabular-nums">{ukuranKb(s.ukuranKb)}</span>
                       <a href={s.href} target="_blank" rel="noreferrer" className={cn(kelasTombol, "print:hidden")}>
                         Buka <ExternalLink className="size-3" />
                       </a>

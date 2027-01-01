@@ -22,6 +22,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { desimal, potong } from "@/components/format";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ Tooltip */
@@ -153,7 +154,7 @@ export function BatangH<T extends { nama: string }>({
           axisLine={false}
           tick={AXIS}
           interval={0}
-          tickFormatter={(v: string) => (v.length > lebarLabel / 7 ? `${v.slice(0, Math.floor(lebarLabel / 7) - 1)}…` : v)}
+          tickFormatter={(v: string) => potong(v, lebarLabel / 7)}
         />
         <Tooltip cursor={{ fill: "var(--viz-grid)", radius: 6 }} content={<ChartTip render={(r) => tip(r as T)} />} />
         {seri.map((s, i) => (
@@ -230,7 +231,7 @@ export function Meter({ nilai, min = 1, max = 5, warna, label, ukuran = 200 }: {
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 text-center">
-        <p className={cn("font-semibold tabular-nums tracking-[-0.03em]", ukuran < 160 ? "text-xl leading-6" : "text-3xl")}>{nilai == null ? "–" : nilai.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+        <p className={cn("font-semibold tabular-nums tracking-[-0.03em]", ukuran < 160 ? "text-xl leading-6" : "text-3xl")}>{desimal(nilai)}</p>
         <p className="text-[11px] text-muted-foreground">{label}</p>
       </div>
     </div>

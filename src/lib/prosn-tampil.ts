@@ -3,6 +3,7 @@
  * tree, the score split (earned / assessed but not earned / no evidence yet),
  * the "documents to upload" list, and source counts. Client-safe.
  */
+import { angka, type Desimal, desimal, persenTetap } from "@/components/format";
 import type { DataProsn, IndikatorProsn, PenilaianProsn } from "./prosn";
 import { belumAdaBukti, kategoriProsn, skor, type KategoriProsn, type SaringanProsn } from "./prosn-hitung";
 
@@ -100,11 +101,10 @@ export function warnaProsn(k: KategoriProsn | null | undefined): string | undefi
   return undefined;
 }
 
-const dec = (n: number, d = 2) => n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 /** Points: "33,50"; whole numbers stay short only when asked. */
-export const fmtSkor = (n: number | null | undefined, d = 2) => (n == null ? "–" : dec(n, d));
-export const fmtPoinProsn = (n: number | null | undefined) => (n == null ? "–" : `${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })}`);
-export const fmtPersenProsn = (n: number | null | undefined, d = 2) => (n == null ? "–" : `${dec(n, d)}%`);
+export const fmtSkor = (n: number | null | undefined, d: Desimal = 2) => desimal(n, d);
+export const fmtPoinProsn = (n: number | null | undefined) => angka(n);
+export const fmtPersenProsn = (n: number | null | undefined, d: Desimal = 2) => persenTetap(n, d);
 
 export const RUMUS_PROSN = "Skor indikator = nilai kriteria terpenuhi (a = bobot penuh). Capaian = skor ÷ bobot maksimum × 100%; total maksimum 100 poin.";
 export const INFO_BATAS_BAWAH =

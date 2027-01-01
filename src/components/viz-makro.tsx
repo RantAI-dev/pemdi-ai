@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { angka } from "@/components/format";
 import { InfoTip, Tip, TipCard } from "@/components/viz";
 import { Baris, ChipKategori, ChipSumber, DaftarSumber, Judul, Pisah, SumberRingkasan } from "@/components/viz-laporan";
 import type { DataMakro, IndikatorMakro, NilaiMakro, SlugMakro, SumberMakro } from "@/lib/makro";
@@ -335,7 +336,7 @@ export function TrenMakro({ data, ind, komponen = null, tinggi = 280 }: { data: 
   });
   const satuan = satuanTubaba;
   const fmt = (v: number) => fmtNilai(v, satuan, ind.slug);
-  const fmtSumbu = (v: number) => (satuan === "rupiah" ? `${(v / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 0 })} jt` : satuan === "jiwa" ? `${(v / 1e3).toLocaleString("id-ID", { maximumFractionDigits: 1 })} rb` : v.toLocaleString("id-ID", { maximumFractionDigits: ind.slug === "gini" ? 3 : 2 }));
+  const fmtSumbu = (v: number) => (satuan === "rupiah" ? `${angka(v / 1e6, 0)} jt` : satuan === "jiwa" ? `${angka(v / 1e3, 1)} rb` : angka(v, ind.slug === "gini" ? 3 : 2));
   const akhir = Object.fromEntries(kunci.map((k) => [k, deret[k].at(-1)?.tahun]));
   const label = (k: keyof typeof deret) =>
     function Label(p: { x?: number | string; y?: number | string; index?: number }) {
