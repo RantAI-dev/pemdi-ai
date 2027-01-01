@@ -1,0 +1,35 @@
+{
+  "nama": "base-resp-menolak",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "llmJson",
+    "args": [
+      "Nilai dokumen contoh.",
+      "Isi dokumen karangan.",
+      500
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/chat/completions",
+      "requestHeaders": {
+        "authorization": "Bearer <dihilangkan>",
+        "content-type": "application/json",
+        "user-agent": "pemdi-ai/1.0",
+        "x-opencode-session": "<dihilangkan>"
+      },
+      "requestBody": "{\"model\":\"model-uji\",\"max_tokens\":500,\"temperature\":0.1,\"messages\":[{\"role\":\"system\",\"content\":\"Nilai dokumen contoh.\\nJawab hanya dengan satu objek JSON yang valid, tanpa teks lain dan tanpa blok kode.\"},{\"role\":\"user\",\"content\":\"Isi dokumen karangan.\"}]}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json"
+      },
+      "responseBody": "{\"base_resp\":{\"status_code\":1008,\"status_msg\":\"saldo contoh habis\"}}"
+    }
+  ],
+  "keluar": {
+    "galat": {
+      "jenis": "LlmError"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "nama": "koneksi-gagal",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "query",
+    "args": [
+      "SELECT kecamatan, jumlah FROM icecat_api.`bronze.contoh_kecamatan` LIMIT 2"
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/query/run",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": "{\"sql\":\"SELECT kecamatan, jumlah FROM icecat_api.`bronze.contoh_kecamatan` LIMIT 2\"}",
+      "galat": "koneksi"
+    }
+  ],
+  "keluar": {
+    "galat": {
+      "jenis": "LakehouseError",
+      "status": 503
+    }
+  }
+}

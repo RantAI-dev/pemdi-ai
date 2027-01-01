@@ -1,0 +1,49 @@
+{
+  "nama": "galat-500-json",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "query",
+    "args": [
+      "SELECT kolom_yang_tidak_ada"
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/query/run",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": "{\"sql\":\"SELECT kolom_yang_tidak_ada\"}",
+      "status": 500,
+      "responseHeaders": {
+        "content-type": "application/json"
+      },
+      "responseBody": "{\"error\":\"Kueri gagal.\",\"detail\":\"Kolom tidak dikenal.\",\"hint\":\"Periksa nama kolom.\"}"
+    }
+  ],
+  "keluar": {
+    "galat": {
+      "jenis": "LakehouseError",
+      "status": 500
+    }
+  }
+}

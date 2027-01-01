@@ -1,0 +1,145 @@
+import { afterAll, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { query } from "../../src/lib/lakehouse";
+import { bacaRekaman, type Rekaman, serialkan } from "./rekaman";
+import { SKENARIO } from "./skenario-io";
+
+const DIR = join(import.meta.dir, "../../tests/rekaman");
+const tmp = mkdtempSync(join(tmpdir(), "rekam-"));
+afterAll(() => rmSync(tmp, { recursive: true }));
+
+const isi = (modul: string, nama: string) => readFileSync(join(DIR, modul, `${nama}.json`), "utf8");
+
+/** cwd di luar repo dan env kosong: .env.local pengembang tidak ikut dimuat Bun. */
+async function jalan(args: string[], env: Record<string, string> = {}) {
+  const p = Bun.spawn([process.execPath, join(import.meta.dir, "rekam.ts"), ...args], { cwd: tmp, env, stdout: "pipe", stderr: "pipe" });
+  const stderr = await new Response(p.stderr).text();
+  return { kode: await p.exited, stderr };
+}
+
+for (const [modul, skenario] of Object.entries(SKENARIO)) {
+  test(`${modul}: rekaman sama persis bila direkam ulang, dari skenario maupun dari berkasnya`, async () => {
+    const nama = Object.keys(skenario);
+    expect(readdirSync(join(DIR, modul)).sort()).toEqual(nama.map((n) => `${n}.json`).sort());
+    for (const n of nama) {
+      const a = join(tmp, `${modul}-${n}-a.json`);
+      const b = join(tmp, `${modul}-${n}-b.json`);
+      const [s, r] = await Promise.all([
+        jalan([modul, n, "--sintetis", "--out", a]),
+        jalan([modul, n, "--replay", join(DIR, modul, `${n}.json`), "--out", b]),
+      ]);
+      expect([n, s.stderr, r.stderr]).toEqual([n, "", ""]);
+      expect(readFileSync(a, "utf8")).toBe(isi(modul, n));
+      expect(readFileSync(b, "utf8")).toBe(isi(modul, n));
+    }
+  }, 60_000);
+}
+
+test("menolak menulis bila nilai rahasia muncul di masukan; pesannya tidak memuat nilainya", async () => {
+  for (const env of ["LAKEHOUSE_PASSWORD", "LLM_KEY", "LLM_SESSION", "PEMDI_SESSION_SECRET"]) {
+    const out = join(tmp, `tolak-${env}.json`);
+    // Nilai palsu ini memang ada di SQL skenario query-ok.
+    const { kode, stderr } = await jalan(["lakehouse", "query-ok", "--sintetis", "--out", out], { [env]: "contoh_kecamatan" });
+    expect(kode).toBe(2);
+    expect(stderr).toContain(`menolak menulis: nilai ${env} muncul di`);
+    expect(stderr).not.toContain("contoh_kecamatan");
+    expect(existsSync(out)).toBe(false);
+  }
+});
+
+test("serialkan menolak rahasia yang ter-escape, pola token, dan header mentah", () => {
+  const dasar = bacaRekaman(isi("lakehouse", "query-ok"), []);
+  const dengan = (ubah: Partial<Rekaman>): Rekaman => ({ ...dasar, ...ubah });
+  const jwt = `ey${"JhbGciOi"}.palsu.palsu`;
+  expect(() => serialkan(dengan({ keluar: { a: 'x\\"y' } }), [["LLM_KEY", 'x"y']])).toThrow("nilai LLM_KEY");
+  expect(() => serialkan(dengan({ keluar: { [jwt]: 1 } }), [])).toThrow("pola rahasia di nama kunci");
+  expect(() => serialkan(dengan({ masuk: { fn: "query", args: ["lh_session=palsu"] } }), [])).toThrow("pola rahasia di rekaman.masuk");
+});
+
+test("menolak membaca rekaman yang belum diredaksi atau terpotong", async () => {
+  const ubah = (f: (r: Rekaman) => void): string => {
+    const r = JSON.parse(isi("lakehouse", "query-ok")) as Rekaman;
+    f(r);
+    return JSON.stringify(r);
+  };
+  const kasus: [string, string][] = [
+    [ubah((r) => { r.upstream[1].requestHeaders.cookie = "lh_session=palsu"; }), "header cookie"],
+    [ubah((r) => { r.upstream[1].requestHeaders["X-Tenant"] = "penyewa"; }), "header x-tenant"],
+    [ubah((r) => { r.upstream[0].responseHeaders = { "set-cookie": ["lain=nilai; Path=/"] }; }), "header set-cookie"],
+    [ubah((r) => { r.upstream[0].requestBody = '{"email":"a@contoh.invalid","password":"palsu"}'; }), "pola rahasia di rekaman.upstream.0"],
+    [ubah((r) => { r.upstream[1].dipotong = true; }), "dipotong"],
+  ];
+  for (const [teks, pesan] of kasus) expect(() => bacaRekaman(teks, [])).toThrow(pesan);
+
+  const berkas = join(tmp, "mentah.json");
+  const out = join(tmp, "mentah-out.json");
+  writeFileSync(berkas, kasus[0][0]);
+  const { kode, stderr } = await jalan(["lakehouse", "query-ok", "--replay", berkas, "--out", out]);
+  expect([kode, existsSync(out)]).toEqual([2, false]);
+  expect(stderr).toContain("menolak membaca");
+});
+
+test("rekaman dari jaringan (stub 127.0.0.1) diredaksi, dan badan di atas 64 KiB dipotong", async () => {
+  const sandi = 'sandi"palsu/stub';
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: async (req) => {
+      if (new URL(req.url).pathname === "/api/auth/login") {
+        const headers = new Headers({ "x-permintaan": "acak" });
+        headers.append("set-cookie", "lain=rahasia-lain; Path=/");
+        headers.append("set-cookie", "lh_session=sesi-stub; HttpOnly");
+        return new Response(JSON.stringify({ gema: await req.json() }), { headers });
+      }
+      return Response.json({ columns: [], rows: [{ token: "token-stub", catatan: `kunci ${sandi}`, isi: "é".repeat(40_000) }], rowCount: 1, truncated: false });
+    },
+  });
+  try {
+    const out = join(tmp, "stub.json");
+    const env = { LAKEHOUSE_URL: `http://127.0.0.1:${server.port}/`, LAKEHOUSE_EMAIL: "stub@contoh.invalid", LAKEHOUSE_PASSWORD: sandi };
+    expect(await jalan(["lakehouse", "query-ok", "--out", out], env)).toEqual({ kode: 0, stderr: "" });
+    const teks = readFileSync(out, "utf8");
+    for (const bocor of ["stub@", "palsu/stub", "sesi-stub", "token-stub", "rahasia-lain", "acak"]) expect(teks).not.toContain(bocor);
+    const r = JSON.parse(teks) as Rekaman;
+    expect(r.sumber).toStartWith("lokal ");
+    expect(r.upstream.map((p) => p.path)).toEqual(["/api/auth/login", "/api/query/run"]);
+    expect(r.upstream[1].dipotong).toBe(true);
+    expect(Buffer.byteLength(r.upstream[1].responseBody ?? "")).toBeLessThanOrEqual(64 * 1024);
+  } finally {
+    await server.stop(true);
+  }
+});
+
+test("keluar sama dengan hasil fungsi lama yang dipanggil tanpa perekam", async () => {
+  const fetchAsli = globalThis.fetch;
+  const envAsli = { ...process.env };
+  process.env.LAKEHOUSE_EMAIL = "uji@contoh.invalid";
+  process.env.LAKEHOUSE_PASSWORD = "sandi-palsu-uji";
+  const pakai = (r: Rekaman) => {
+    globalThis.fetch = (async (url: string) => {
+      const p = r.upstream[url.endsWith("/api/auth/login") ? 0 : 1];
+      const headers = new Headers({ "content-type": "application/json" });
+      if (p === r.upstream[0]) headers.append("set-cookie", "lh_session=palsu");
+      return new Response(p.responseBody, { status: p.status, headers });
+    }) as unknown as typeof fetch;
+  };
+  try {
+    const ok = bacaRekaman(isi("lakehouse", "query-ok"), []);
+    pakai(ok);
+    expect(await query(String(ok.masuk.args[0]))).toEqual(ok.keluar as Awaited<ReturnType<typeof query>>);
+
+    // `keluar` tidak memuat pesan, jadi potongan 300 karakter hanya terbukti di sini.
+    const galat = bacaRekaman(isi("lakehouse", "galat-500-teks"), []);
+    pakai(galat);
+    const e = await query("SELECT 1").catch((x: unknown) => x);
+    expect(e).toMatchObject({ status: 500, message: galat.upstream[1].responseBody?.slice(0, 300) });
+  } finally {
+    globalThis.fetch = fetchAsli;
+    for (const k of ["LAKEHOUSE_EMAIL", "LAKEHOUSE_PASSWORD"]) {
+      if (envAsli[k] === undefined) delete process.env[k];
+      else process.env[k] = envAsli[k];
+    }
+  }
+});

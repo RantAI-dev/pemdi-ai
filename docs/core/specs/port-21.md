@@ -50,7 +50,7 @@ tetap ditulis, termasuk saat model menjawab dengan `<think>` atau koma berlebih.
 - `pemdi-api/src/config.rs`: `LlmConfig` dari `LLM_URL`, `LLM_MODEL`, `LLM_KEY`, `LLM_SESSION`.
 - Oracle: rekaman `tests/rekaman/llm/*.json` (`PORT-3`), minimal 8 berkas, termasuk: jawaban
   normal, `<think>`, `finish_reason: "length"`, `base_resp.status_code`, koma di ujung, tanpa
-  objek JSON, 429 lalu sukses dengan `max_tokens` dua kali, dan 401 tanpa ulang.
+  objek JSON, 500 lalu sukses dengan `max_tokens` dua kali, serta 429 dan 401 tanpa ulang.
   Agar `parse` dapat diuji tanpa jaringan, ekspor fungsi itu dari `src/lib/llm.ts` sebagai
   `parseJsonDariLlm` **tanpa mengubah perilaku**, lalu daftarkan di `scripts/oracle/modules.ts`
   (`llm-parse`); perubahan nama itu dicatat di PR.
@@ -73,8 +73,8 @@ tetap ditulis, termasuk saat model menjawab dengan `<think>` atau koma berlebih.
 ## Kriteria penerimaan
 
 - [ ] `cargo test -p pemdi-adapters --test rekaman_llm` lulus offline (≥ 8 berkas).
-- [ ] Test `llm_json`: galat 429 → dua panggilan, `max_tokens` kedua = 2×; galat 400 → satu
-      panggilan.
+- [ ] Test `llm_json`: galat 500 → dua panggilan, `max_tokens` kedua = 2×; galat 400 dan
+      429 → satu panggilan.
 - [ ] Test `parseJsonDariLlm` lewat oracle: ≥ 60 kasus (koma, baris baru dalam string, teks
       pembuka/penutup, tanpa objek, objek bersarang).
 - [ ] Test header: `LLM_SESSION` kosong → tidak ada `x-opencode-session` dan tidak ada `user-agent`;

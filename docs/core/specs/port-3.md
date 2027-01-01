@@ -40,7 +40,7 @@ menyentuh lakehouse atau LLM produksi, dan tanpa satu pun kredensial masuk repo.
 ```json
 { "nama": "query-ok", "sumber": "lokal 2026-11-25", "masuk": { "fn": "query", "args": ["SELECT 1"] },
   "upstream": [ { "method": "POST", "path": "/api/query/run",
-    "requestHeaders": { "content-type": "application/json", "cookie": "<dihilangkan>" },
+    "requestHeaders": { "content-type": "application/json", "cookie": "lh_session=<dihilangkan>" },
     "requestBody": "{\"sql\":\"SELECT 1\"}", "status": 200, "responseHeaders": { "content-type": "application/json" },
     "responseBody": "{\"columns\":[\"1\"],\"rows\":[{\"1\":1}],\"rowCount\":1,\"truncated\":false}" } ],
   "keluar": { "columns": ["1"], "rows": [{ "1": 1 }], "rowCount": 1, "truncated": false } }
@@ -55,7 +55,8 @@ menyentuh lakehouse atau LLM produksi, dan tanpa satu pun kredensial masuk repo.
   `modules.ts` tetap murni dan tidak mengimpor `node:fs`). `--replay` menjawab dari berkas rekaman
   alih-alih jaringan, sehingga rekaman dapat diulang offline.
 - Redaksi, dijalankan saat menulis dan diperiksa saat membaca: header `cookie`, `authorization`,
-  `x-opencode-session`, `x-tenant` diganti `"<dihilangkan>"`; nilai variabel lingkungan rahasia
+  `x-opencode-session`, `x-tenant` diganti `"<dihilangkan>"`
+  (nama cookie dan skema `Bearer` tetap, supaya adapter yang salah memilihnya ketahuan); nilai variabel lingkungan rahasia
   (`LAKEHOUSE_PASSWORD`, `LLM_KEY`, `LLM_SESSION`, `PEMDI_SESSION_SECRET`) dan pola `lh_session=…`,
   `eyJ…` (JWT) diganti `<dihilangkan>`; `responseBody` > 64 KiB dipotong dengan penanda
   `"dipotong": true`. Skrip **menolak menulis** bila salah satu nilai rahasia muncul verbatim di
@@ -83,7 +84,8 @@ koneksi gagal → 503, `Set-Cookie` ganda, `POST /api/uploads` multipart, `GET /
 
 Minimal 8 berkas untuk `llm`: jawaban normal, `<think>…</think>` dibuang (`src/lib/llm.ts:42`),
 `finish_reason: "length"` (`:43`), `base_resp.status_code` (`:39`), JSON dengan koma di ujung
-(`:55`), JSON tanpa objek (`:49`), 429 dengan retry `max_tokens * 2` (`:63-70`), 401 tanpa retry.
+(`:55`), JSON tanpa objek (`:49`), 500 dengan
+retry `max_tokens * 2` (`:63-70`), 429 dan 401 tanpa retry (`:68` tidak mengulang 4xx).
 
 ### Daftar "what differs" yang berlaku
 
@@ -96,7 +98,8 @@ perbedaannya dicatat bila ada karakter non-BMP. Tanggal: tidak ada. Angka JSON: 
 ## Kriteria penerimaan
 
 - [ ] `bun scripts/oracle/rekam.ts lakehouse query-ok --replay …` menulis berkas dengan bentuk di
-      atas dan `keluar` sama dengan `bun scripts/oracle/run.ts lakehouse` untuk masukan yang sama.
+      atas dan `keluar` sama dengan hasil `query` lama tanpa perekam untuk masukan yang sama
+      (`scripts/oracle/rekam.test.ts`).
 - [ ] `grep -riE 'bearer |eyJ|password|oc_sk_' tests/rekaman` hanya menemukan `<dihilangkan>`.
 - [ ] `cargo test -p pemdi-adapters --test rekaman_lakehouse` dan `… rekaman_llm` lulus tanpa
       jaringan: jalankan dengan `PEMDI_TEST_OFFLINE=1` (test gagal bila ada `reqwest` keluar).

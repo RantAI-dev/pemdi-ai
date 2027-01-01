@@ -1,0 +1,66 @@
+{
+  "nama": "preview-sheet",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "previewUpload",
+    "args": [
+      "unggahan-uji-1",
+      "Data & Rekap 2026"
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/uploads/unggahan-uji-1/preview?sheet=Data%20%26%20Rekap%202026",
+      "requestHeaders": {
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json"
+      },
+      "responseBody": "{\"using\":{\"encoding\":\"utf-8\",\"delimiter\":\",\",\"headerRow\":1,\"sheet\":\"Data & Rekap 2026\"},\"columns\":[\"kode\",\"nilai\"],\"rows\":[[\"A-1\",\"10\"],[\"A-2\",\"20\"]],\"truncated\":false}"
+    }
+  ],
+  "keluar": {
+    "using": {
+      "encoding": "utf-8",
+      "delimiter": ",",
+      "headerRow": 1,
+      "sheet": "Data & Rekap 2026"
+    },
+    "columns": [
+      "kode",
+      "nilai"
+    ],
+    "rows": [
+      [
+        "A-1",
+        "10"
+      ],
+      [
+        "A-2",
+        "20"
+      ]
+    ],
+    "truncated": false
+  }
+}

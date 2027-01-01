@@ -1,0 +1,54 @@
+{
+  "nama": "unggahan-per-id",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "getUpload",
+    "args": [
+      "unggahan-uji-1"
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/uploads/unggahan-uji-1",
+      "requestHeaders": {
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json"
+      },
+      "responseBody": "{\"id\":\"unggahan-uji-1\",\"originalFilename\":\"contoh.csv\",\"sizeBytes\":25,\"status\":\"ingested\",\"createdAt\":\"2026-01-02T03:04:05.000Z\",\"updatedAt\":\"2026-01-02T03:04:05.000Z\",\"bronzeTable\":\"contoh_tabel\",\"loadMode\":\"replace\",\"rows\":2,\"runId\":\"run-uji-1\"}"
+    }
+  ],
+  "keluar": {
+    "id": "unggahan-uji-1",
+    "originalFilename": "contoh.csv",
+    "sizeBytes": 25,
+    "status": "ingested",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z",
+    "bronzeTable": "contoh_tabel",
+    "loadMode": "replace",
+    "rows": 2,
+    "runId": "run-uji-1"
+  }
+}

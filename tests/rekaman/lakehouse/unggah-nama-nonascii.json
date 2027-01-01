@@ -1,0 +1,52 @@
+{
+  "nama": "unggah-nama-nonascii",
+  "sumber": "sintetis: jawaban upstream karangan dari scripts/oracle/skenario-io.ts",
+  "masuk": {
+    "fn": "createUpload",
+    "args": [
+      "contoh – kedua é.csv",
+      "kode,nilai\nA-1,10\nA-2,20\n"
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": "{\"email\":\"<dihilangkan>\",\"password\":\"<dihilangkan>\"}",
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json",
+        "set-cookie": [
+          "lh_session=<dihilangkan>; Path=/; HttpOnly; SameSite=Lax"
+        ]
+      },
+      "responseBody": "{\"ok\":true}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/uploads",
+      "requestHeaders": {
+        "content-type": "multipart/form-data; boundary=<batas>",
+        "cookie": "lh_session=<dihilangkan>",
+        "x-tenant": "<dihilangkan>"
+      },
+      "requestBody": "--<batas>\r\nContent-Disposition: form-data; name=\"file\"; filename=\"contoh – kedua é.csv\"\r\nContent-Type: text/csv\r\n\r\nkode,nilai\nA-1,10\nA-2,20\n\r\n--<batas>--\r\n",
+      "status": 201,
+      "responseHeaders": {
+        "content-type": "application/json"
+      },
+      "responseBody": "{\"id\":\"unggahan-uji-1\",\"originalFilename\":\"contoh – kedua é.csv\",\"sizeBytes\":25,\"status\":\"uploaded\",\"createdAt\":\"2026-01-02T03:04:05.000Z\",\"updatedAt\":\"2026-01-02T03:04:05.000Z\"}"
+    }
+  ],
+  "keluar": {
+    "id": "unggahan-uji-1",
+    "originalFilename": "contoh – kedua é.csv",
+    "sizeBytes": 25,
+    "status": "uploaded",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z"
+  }
+}

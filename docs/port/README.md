@@ -66,8 +66,41 @@ echo '{"fn":"capaian","args":[80,100,"naik"]}' | bun scripts/oracle/run.ts makro
   `parity_makro.rs`.
 - Oracle, case file, dan test paritas ada di `.agents/protected-paths`.
 
-Untuk modul yang memakai I/O (lakehouse, LLM, berkas), oracle-nya berupa rekaman
-permintaan dan respons, dengan rahasia dan data pribadi dihapus (backlog `PORT-3`).
+Untuk modul yang memakai I/O (lakehouse, LLM), oracle-nya berupa rekaman permintaan dan respons
+tanpa rahasia (backlog `PORT-3`), satu berkas per perilaku di `tests/rekaman/<modul>/<nama>.json`:
+
+```bash
+bun scripts/oracle/rekam.ts lakehouse --sintetis             # semua kasus, jawaban upstream karangan
+bun scripts/oracle/rekam.ts lakehouse query-ok --replay tests/rekaman/lakehouse/query-ok.json
+bun scripts/oracle/rekam.ts lakehouse query-ok --out /tmp/x.json    # jaringan sungguhan, kredensial dari env
+```
+
+- `scripts/oracle/modules-io.ts` mendaftarkan fungsinya; `scripts/oracle/skenario-io.ts` memuat
+  masukan dan jawaban karangan. Ubah skenario lalu rekam ulang; jangan menyunting rekaman dengan
+  tangan. `rekam.test.ts` gagal bila hasil rekam ulang berbeda satu byte pun.
+- Tanpa `--sintetis` atau `--replay`, permintaan benar-benar dikirim, termasuk unggah, hapus, dan
+  `ingest`. Hanya untuk upstream lokal. Periksa data pribadi di hasilnya: redaksi hanya mengenali
+  kredensial.
+
+| Isian | Isi |
+|---|---|
+| `sumber` | `sintetis: …` (jawaban karangan) atau `lokal <tanggal>` (direkam dari jaringan) |
+| `masuk` | `{ fn, args }`, fungsi lama yang dipanggil |
+| `upstream[]` | Berurutan, termasuk login: `method`, `path` (relatif terhadap alamat dasar), `requestHeaders`, `requestBody`, `status`, `responseHeaders` (hanya `content-type` dan `set-cookie`, yang terakhir berupa daftar), `responseBody`. Badan kosong `null`; boundary multipart `<batas>`; `"dipotong": true` bila respons > 64 KiB (tidak dapat diputar ulang) |
+| `upstream[].galat` | `"koneksi"`, pengganti `status` bila permintaan tidak dijawab |
+| `keluar` | Nilai balik; `undefined` ditulis `null`; galat ditulis `{ "galat": { "jenis", "status" } }` tanpa teks pesan |
+
+Nama cookie dan skema `Bearer` tetap tercatat; hanya nilainya yang dihilangkan. Hanya header yang
+dipasang kode lama yang tercatat, bukan tambahan dari runtime. Header, cookie,
+nilai env rahasia, token, dan isian seperti `password` menjadi `<dihilangkan>`; perekam menolak
+menulis bila rahasia masih terlihat, dan pembacanya (TypeScript dan Rust) menolak berkas yang belum
+diredaksi.
+
+Di Rust, `rust/crates/pemdi-adapters/tests/rekaman/` memutar rekaman lewat server di 127.0.0.1 dan
+membandingkan urutan, method, path, header, badan, dan hasil (`<dihilangkan>` cocok dengan nilai apa
+pun yang tidak kosong; urutan kunci objek tidak diperiksa). `rekaman_lakehouse.rs` dan
+`rekaman_llm.rs` masih memakai klien tiruan `kirim_rekaman`; `PORT-20` dan `PORT-21` menggantinya
+dengan adapter. Sebelum itu, kesamaan adapter dengan TypeScript belum terbukti.
 
 ## 3. Urutan: daun dulu
 
