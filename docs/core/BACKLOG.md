@@ -38,7 +38,7 @@ PR yang mengerjakan sebuah item juga mengubah baris item itu, dan hanya baris it
 | `PORT-4` | Task | Pembangkit tipe TypeScript dari `pemdi-contracts` dan pengecekannya di gate. **Blocked by `DEC-2`** | Port | P1 | Todo |  | ADR 0003 |
 | `PORT-11` | Task | Port kerangka Indeks Pemdi dan `hitungIndeks` (termasuk nilai sementara dan predikat Permen PANRB 8/2026) ke `pemdi-domain/src/pemdi/`, dengan oracle dan paritas 420 kasus | Port | P1 | Done |  | ledger §1 |
 | `PORT-12` | Task | Port katalog 68 kebutuhan data (`src/data/kebutuhan.ts`) ke `pemdi-domain/src/kebutuhan.rs`, dengan oracle dan paritas 3.035 kasus | Port | P1 | Done |  | ledger §1 |
-| `PORT-13` | Task | Port kerangka Makro/SPM/PROSN (`src/lib/kerangka.ts`, `src/data/kerangka/*`). **Blocked by `PORT-12`** | Port | P1 | Todo |  | ledger §1 |
+| `PORT-13` | Task | Port kerangka Makro/SPM/PROSN/Pemdi (`src/lib/kerangka.ts`, `src/data/kerangka/*`) ke `pemdi-domain/src/kerangka/`, dengan oracle dan paritas 1.680 kasus | Port | P1 | Done |  | ledger §1 |
 | `PORT-14` | Task | Port `spm-hitung` ke `pemdi-domain` (tipe kabel `NilaiSpm` di `pemdi-contracts`); paritas 384 kasus | Port | P1 | Done |  | ledger §1 |
 | `PORT-15` | Task | Port `prosn-hitung` | Port | P2 | Todo |  | ledger §1 |
 | `PORT-10` | Task | Port `seri` dan `terkini` (makro-hitung) setelah kontrak `NilaiMakro` ada di `pemdi-contracts` | Port | P1 | Todo |  | ledger §1 |

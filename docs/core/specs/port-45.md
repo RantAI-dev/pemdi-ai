@@ -77,6 +77,8 @@ Daftar "what differs" yang berlaku, spesifik:
 - [ ] `GET /api/halaman/beranda` memuat empat kunci (`kerangka`, `makro`, `spm`, `prosn`) dan
       `totalIndikator` sama dengan halaman hari ini.
 - [ ] `GET /api/halaman/dashboard-pemdi/pemdi/3/1` mengembalikan `jejak` 2 node; jalur asing → `404`.
+- [ ] `getKerangka` (`src/data/kerangka/index.ts`; `PORT-13` tidak mencakupnya) ikut diporting: slug asing
+      dan `prosn` saat `TAMPIL_PROSN` mati → `404`.
 - [ ] `GET /api/halaman/penilaian` memuat 7 aspek, 20 indikator, 20 kriteria (5 tingkat), 5 predikat.
 - [ ] Tidak ada berkas `src/app/**/page.tsx` yang berubah di PR ini (`git diff --stat src/app` hanya
       kosong atau berkas baru).
