@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { query } from "../../src/lib/lakehouse";
-import { bacaRekaman, type Rekaman, serialkan } from "./rekaman";
+import { bacaRekaman, type Rekaman, redaksiTeks, serialkan } from "./rekaman";
 import { SKENARIO } from "./skenario-io";
 
 const DIR = join(import.meta.dir, "../../tests/rekaman");
@@ -61,6 +61,17 @@ test("serialkan menolak rahasia yang ter-escape, pola token, dan header mentah",
   for (const teks of [dalam, `log: ${dalam}`]) {
     expect(() => serialkan(dengan({ masuk: { fn: "query", args: [teks] } }), [])).toThrow("pola rahasia di rekaman.masuk");
   }
+});
+
+test("redaksi teks log tidak menyisakan ekor rahasia yang memuat tanda kutip", () => {
+  for (const sandi of ['awal",ekor', 'awal"}ekor', 'awal\\",ekor\\']) {
+    const log = `log: ${JSON.stringify({ isi: JSON.stringify({ password: sandi, n: 1 }) })} selesai`;
+    const hasil = redaksiTeks(log, []);
+    expect(hasil).not.toMatch(/awal|ekor/);
+    expect(redaksiTeks(hasil, [])).toBe(hasil);
+  }
+  // Yang pertama sudah diredaksi, yang kedua belum.
+  expect(redaksiTeks('log \\"token\\":\\"<dihilangkan>\\",\\"password\\": \\"ekor\\"', [])).not.toContain("ekor");
 });
 
 test("menolak membaca rekaman yang belum diredaksi atau terpotong", async () => {

@@ -38,13 +38,14 @@ const KUNCI = new RegExp(`^(?:${KUNCI_RAHASIA})$`, "i");
 // Setiap penggantian idempoten: hasil redaksi yang diredaksi lagi tidak berubah (dipakai pemeriksa).
 const POLA: [RegExp, string][] = [
   [new RegExp(`("(?:${KUNCI_RAHASIA})"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)*"`, "gi"), `$1"${DIHILANGKAN}"`],
-  // Kutip ter-escape di teks yang bukan JSON utuh; JSON utuh ditangani `redaksiJson`.
-  [new RegExp(`(\\\\+"(?:${KUNCI_RAHASIA})\\\\+"\\s*:\\s*\\\\+")[\\s\\S]*?(?=\\\\+"\\s*(?:[,}\\]]|$))`, "gi"), `$1${DIHILANGKAN}`],
   [/lh_session=[^;,\s"'\\]*/g, `lh_session=${DIHILANGKAN}`],
   [/(bearer\s+)[^\s"'\\]+/gi, `$1${DIHILANGKAN}`],
   [/eyJ[\w-]+(?:\.[\w-]*)*/g, DIHILANGKAN],
   [/oc_sk_[\w-]*/g, DIHILANGKAN],
 ];
+/** Kunci rahasia dengan kutip ter-escape. Akhir nilainya tidak pasti di luar JSON, jadi sisa teks
+ * dibuang; nilai yang sudah diredaksi dilewati (badan JSON yang dipotong sesudah redaksi). */
+const POLA_ESCAPE = new RegExp(`(\\\\+"(?:${KUNCI_RAHASIA})\\\\+"\\s*:)(?!\\s*(?:\\\\+"${DIHILANGKAN}\\\\+"|${DIHILANGKAN}$))[\\s\\S]*`, "i");
 
 export function rahasiaDari(env: Record<string, string | undefined>): Rahasia {
   return ENV_RAHASIA.flatMap((nama): Rahasia => {
@@ -66,13 +67,13 @@ export function redaksiTeks(teks: string, rahasia: Rahasia): string {
 
 /** Rahasia di JSON yang tersimpan di dalam string JSON. Teks tanpa rahasia dikembalikan apa adanya. */
 function redaksiJson(teks: string, rahasia: Rahasia): string {
-  if (!/^\s*[{[]/.test(teks)) return teks;
   let isi: unknown;
   try {
     isi = JSON.parse(teks);
   } catch {
-    return teks;
+    return teks.replace(POLA_ESCAPE, `$1${DIHILANGKAN}`);
   }
+  if (isi === null || typeof isi !== "object") return teks;
   const bersih = JSON.stringify(redaksiNilai(isi, rahasia));
   return bersih === JSON.stringify(isi) ? teks : bersih;
 }
