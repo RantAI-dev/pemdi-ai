@@ -3,38 +3,37 @@
  * unit, short source labels, page links, and the per-indicator summary the
  * cards, tables and exports all share. Client-safe (no disk, no React).
  */
+import { angka, type Desimal, desimal, persenTetap, laju as teksLaju } from "@/components/format";
 import type { DataMakro, IndikatorMakro, NilaiMakro, SlugMakro, SumberMakro } from "./makro";
 import { capaian, kategori, laju, lajuBaik, terkini, type Kategori } from "./makro-hitung";
 
 /* ------------------------------------------------------------- Formatting */
 
-const dec = (n: number, d: number) => n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
-
 /** A value split into number and unit, so the number can be set large. */
 export function bagianNilai(nilai: number, satuan: string, indikator?: SlugMakro): { angka: string; satuan: string; awalan?: string } {
   switch (satuan) {
     case "%":
-      return { angka: dec(nilai, 2), satuan: "%" };
+      return { angka: desimal(nilai, 2), satuan: "%" };
     case "indeks":
-      return { angka: dec(nilai, indikator === "gini" ? 3 : 2), satuan: "" };
+      return { angka: desimal(nilai, indikator === "gini" ? 3 : 2), satuan: "" };
     case "rupiah":
-      return { awalan: "Rp", angka: dec(nilai / 1e6, 2), satuan: "jt" };
+      return { awalan: "Rp", angka: desimal(nilai / 1e6, 2), satuan: "jt" };
     case "ribu rupiah":
-      return { awalan: "Rp", angka: dec(nilai / 1e3, 2), satuan: "jt" };
+      return { awalan: "Rp", angka: desimal(nilai / 1e3, 2), satuan: "jt" };
     case "juta rupiah":
-      return { awalan: "Rp", angka: dec(nilai, 2), satuan: "jt" };
+      return { awalan: "Rp", angka: desimal(nilai, 2), satuan: "jt" };
     case "juta rupiah/kapita/tahun":
-      return { awalan: "Rp", angka: dec(nilai, 2), satuan: "jt/thn" };
+      return { awalan: "Rp", angka: desimal(nilai, 2), satuan: "jt/thn" };
     case "rupiah/kapita/bulan":
-      return { awalan: "Rp", angka: Math.round(nilai).toLocaleString("id-ID"), satuan: "/kapita/bln" };
+      return { awalan: "Rp", angka: angka(Math.round(nilai)), satuan: "/kapita/bln" };
     case "ribu jiwa":
-      return { angka: dec(nilai, 2), satuan: "rb jiwa" };
+      return { angka: desimal(nilai, 2), satuan: "rb jiwa" };
     case "juta jiwa":
-      return { angka: dec(nilai, 2), satuan: "jt jiwa" };
+      return { angka: desimal(nilai, 2), satuan: "jt jiwa" };
     case "tahun":
-      return { angka: dec(nilai, 2), satuan: "thn" };
+      return { angka: desimal(nilai, 2), satuan: "thn" };
     default:
-      return { angka: dec(nilai, 2), satuan };
+      return { angka: desimal(nilai, 2), satuan };
   }
 }
 
@@ -47,12 +46,11 @@ export function fmtNilai(nilai: number | null | undefined, satuan: string, indik
 }
 
 /** Signed percentage: "+13,19%", "−9,95%". */
-export function fmtLaju(l: number | null | undefined, d = 2): string {
-  if (l == null || Number.isNaN(l)) return "–";
-  return `${l > 0 ? "+" : l < 0 ? "−" : "±"}${dec(Math.abs(l), d)}%`;
+export function fmtLaju(l: number | null | undefined, d: Desimal = 2): string {
+  return teksLaju(l, d);
 }
 
-export const fmtPersen = (p: number | null | undefined, d = 1) => (p == null || Number.isNaN(p) ? "–" : `${dec(p, d)}%`);
+export const fmtPersen = (p: number | null | undefined, d: Desimal = 1) => persenTetap(p, d);
 
 /** Everything to a common base (rupiah, jiwa) so series of different printed units share one axis. */
 export function keDasar(n: { nilai: number; satuan: string }): number {

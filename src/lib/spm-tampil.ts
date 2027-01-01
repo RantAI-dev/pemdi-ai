@@ -3,6 +3,7 @@
  * per-service/per-bidang/kabupaten summary for one year, kategori colours,
  * and source counts. Client-safe (no disk, no React).
  */
+import { type Desimal, persen, poin } from "@/components/format";
 import type { DataSpm, LayananSpm, NilaiSpm } from "./spm";
 import { capaianBidang, capaianLayanan, kategoriSpm, type KategoriSpm } from "./spm-hitung";
 import { laju } from "./makro-hitung";
@@ -151,10 +152,9 @@ export function warnaSpm(k: KategoriSpm | null | undefined): string | undefined 
   return undefined;
 }
 
-const dec = (n: number, d: number) => n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 /** "96,59%"; whole hundreds print as "100%". */
-export const fmtSpm = (p: number | null | undefined, d = 2) => (p == null || Number.isNaN(p) ? "–" : p === 100 ? "100%" : `${dec(p, d)}%`);
-export const fmtPoin = (p: number | null | undefined) => (p == null ? "–" : `${p > 0 ? "+" : p < 0 ? "−" : "±"}${dec(Math.abs(p), 2)} poin`);
+export const fmtSpm = (p: number | null | undefined, d: Desimal = 2) => persen(p, d);
+export const fmtPoin = (p: number | null | undefined) => poin(p);
 
 /** How many rows each source supplies, optionally within one bidang or one service. */
 export function jumlahPerSumberSpm(nilai: NilaiSpm[], saring: (n: NilaiSpm) => boolean = () => true): Map<string, number> {

@@ -9,6 +9,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { FileText, Upload } from "lucide-react";
+import { angka, laju } from "@/components/format";
 import { InfoTip, Panel, Tip } from "@/components/viz";
 import { Baris, Judul, KepalaDasbor, kepala, sel, TrenPersen, useParamUrl } from "@/components/viz-laporan";
 import { cariSumberSpm, KartuLayanan, KategoriSpmChip, LajuSpm, NilaiSpmTip, PetaSpm, SumberDataSpm, SumberSpmChips, WARNA_SPM } from "@/components/viz-spm";
@@ -46,7 +47,6 @@ function useTahun(awal: number, utama: number) {
 }
 
 const warnaLaju = (l: number | null) => (l == null || l === 0 ? undefined : l > 0 ? "var(--status-good)" : "var(--status-serious)");
-const fmtL = (l: number | null) => (l == null ? "–" : `${l > 0 ? "+" : l < 0 ? "−" : "±"}${Math.abs(l).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`);
 
 /* ------------------------------------------------------------------ Bidang */
 
@@ -276,7 +276,7 @@ function RingkasPanel({ r, data, judul, opd, children }: { r: RingkasSpm; data: 
           {r.capaian != null && r.capaian < 100 ? (
             <p className="flex justify-between gap-3">
               <span className="text-muted-foreground">Kesenjangan ke target</span>
-              <span className="font-medium tabular-nums">{(100 - r.capaian).toLocaleString("id-ID", { maximumFractionDigits: 2 })} poin</span>
+              <span className="font-medium tabular-nums">{angka(100 - r.capaian)} poin</span>
             </p>
           ) : null}
         </div>
@@ -334,7 +334,7 @@ function TabelTahun({ data, tahun, daftar, judul, ringkas, kutipan }: { data: Da
                   <NilaiSpmTip nilai={r.capaian} baris={r.baris} data={data} />
                 </td>
                 <td className={cn(sel, "text-right font-medium tabular-nums")} style={{ color: warnaLaju(r.laju) }}>
-                  {fmtL(r.laju)}
+                  {laju(r.laju)}
                 </td>
                 <td className={sel}>
                   <KategoriSpmChip k={r.kategori} kecil />

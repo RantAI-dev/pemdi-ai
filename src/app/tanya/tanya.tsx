@@ -9,6 +9,7 @@ import { AutoChart, HBar } from "@/components/charts";
 import { chartOf } from "@/lib/tanya-grafik";
 import { cn } from "@/lib/utils";
 import { ApiError, apiPost, apiStream } from "@/api/client";
+import { angka } from "@/components/format";
 import { rujukan, teksGalat } from "@/components/galat";
 import type { EventTanya, JawabanTanya, Row, Saran } from "@/contracts/tanya";
 
@@ -56,7 +57,6 @@ const LABEL: Record<string, string> = {
 };
 
 const isNum = (v: unknown) => v !== null && v !== "" && !Number.isNaN(Number(v));
-const nf = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 
 function salam(): string {
   const h = new Date().getHours();
@@ -200,7 +200,7 @@ function Hasil({ result }: { result: Result }) {
                 <tr key={i} className="border-b border-border/40 last:border-0">
                   {result.columns.map((c) => (
                     <td key={c} className={cn("max-w-md px-2 py-1 align-top", isNum(row[c]) && "whitespace-nowrap text-right tabular-nums")}>
-                      {isNum(row[c]) && !/(^|_)(no|id|kode|tahun)/i.test(c) ? nf.format(Number(row[c])) : String(row[c] ?? "")}
+                      {isNum(row[c]) && !/(^|_)(no|id|kode|tahun)/i.test(c) ? angka(Number(row[c])) : String(row[c] ?? "")}
                     </td>
                   ))}
                 </tr>
