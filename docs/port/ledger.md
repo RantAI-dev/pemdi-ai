@@ -18,7 +18,7 @@ diporting sebelum semua dependensinya "parity green". Tidak ada pekerjaan fitur 
 | `src/lib/makro-hitung.ts` (seri, terkini) | `src/makro.rs` | kontrak `NilaiMakro` | — | — | todo | `PORT-10` |
 | `src/data/permen-kriteria.json`, `src/data/pemdi.ts` (kerangka 7 aspek / 20 indikator, `hitungIndeks`, predikat) | `src/pemdi/` | tidak ada | `tests/parity/pemdi.cases` | 420 | parity green | `PORT-11` |
 | `src/data/pemdi.ts` (`indikatorUntukKode`, 38 pola `KODE_INDIKATOR`; dipakai `src/lib/bukti.ts`) | `src/pemdi/kode.rs` | `pemdi` | `tests/parity/pemdi-kode.cases` | — | todo | `PORT-31` |
-| `src/data/kebutuhan.ts` (68 kebutuhan data) | `src/kebutuhan.rs` | `pemdi` | `tests/parity/kebutuhan.cases` | — | todo | `PORT-12` |
+| `src/data/kebutuhan.ts` (68 kebutuhan data) | `src/kebutuhan.rs` | `pemdi` | `tests/parity/kebutuhan.cases` | 3.035 | parity green | `PORT-12` |
 | `src/lib/kerangka.ts`, `src/data/kerangka/*.ts` | `src/kerangka/` | `pemdi`, `kebutuhan` | `tests/parity/kerangka.cases` | — | todo | `PORT-13` |
 | `src/lib/spm-hitung.ts` | `src/spm.rs` | kontrak SPM (`pemdi-contracts::spm`) | `tests/parity/spm-hitung.cases` | 384 | parity green | `PORT-14` |
 | `src/lib/prosn-hitung.ts` | `src/prosn.rs` | kontrak PROSN | `tests/parity/prosn-hitung.cases` | — | todo | `PORT-15` |

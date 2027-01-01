@@ -16,6 +16,9 @@ pemdi-contracts = { path = "crates/pemdi-contracts" }
 pemdi-ports = { path = "crates/pemdi-ports" }
 pemdi-app = { path = "crates/pemdi-app" }
 pemdi-adapters = { path = "crates/pemdi-adapters" }
+# No "unicode": the patterns keep JavaScript's ASCII rules (pemdi-domain/src/kebutuhan.rs). "perf" takes
+# matching one text against the catalogue from 4.8 ms to 0.07 ms and adds no crate to the lockfile.
+regex = { version = "1", default-features = false, features = ["std", "perf"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 thiserror = "2"

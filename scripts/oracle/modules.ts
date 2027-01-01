@@ -3,6 +3,7 @@
  * the Rust port (docs/port/README.md). One entry per ported module; each maps a function name to a
  * call taking JSON arguments and returning a JSON value.
  */
+import { KEBUTUHAN, KEBUTUHAN_BY_ID } from "../../src/data/kebutuhan";
 import { ASPEK, hitungIndeks, INDIKATOR, KRITERIA, type Nilai, PREDIKAT, predikat } from "../../src/data/pemdi";
 import { capaian, kategori, laju, lajuBaik } from "../../src/lib/makro-hitung";
 import type { NilaiSpm } from "../../src/lib/spm";
@@ -22,6 +23,14 @@ const nilai = (v: Json | undefined): Nilai[] => (Array.isArray(v) ? (v as unknow
 const wil = (v: Json | undefined): NilaiSpm["wilayah"] | undefined => (v === "lampung" || v === "tubaba" ? v : undefined);
 
 export const MODULES: Record<string, Record<string, Call>> = {
+  kebutuhan: {
+    // One catalogue row by position, so order and length are compared too; null past either end.
+    daftar: (a) => {
+      const k = KEBUTUHAN[num(a[0])];
+      return k ? { ...k, kata: { source: k.kata.source, flags: k.kata.flags } } : null;
+    },
+    cocok: (a) => KEBUTUHAN_BY_ID.get(str(a[0]))?.kata.test(str(a[1])) ?? null,
+  },
   "makro-hitung": {
     laju: (a) => laju(num(a[0]), num(a[1])),
     lajuBaik: (a) => lajuBaik(num(a[0]), pol(a[1])),

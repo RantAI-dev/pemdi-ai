@@ -6,6 +6,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { kasusKebutuhan } from "./kasus-kebutuhan";
 
 const mod = process.argv[2] ?? "";
 const seed = Number(process.argv[3] ?? 1);
@@ -23,6 +24,7 @@ const n = () => Math.round((rnd() * 400 - 100) * 1000) / 1000;
 const EDGE = [0, -0, 1, -1, 0.5, -0.5, 50.9999, 51, 65.99, 66, 75.999, 76, 90.99, 91, 100, 1e15, -1e15, 1e-12];
 
 const GEN: Record<string, () => { fn: string; args: unknown[] }[]> = {
+  kebutuhan: () => kasusKebutuhan(rnd),
   "makro-hitung": () => {
     const rows: { fn: string; args: unknown[] }[] = [];
     for (const a of EDGE) for (const b of [0, 1, -1, 100, 0.001]) rows.push({ fn: "laju", args: [a, b] });
