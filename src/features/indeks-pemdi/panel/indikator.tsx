@@ -7,7 +7,8 @@ import { DaftarBatang, Lintasan, Sementara } from "@/components/viz-indeks";
 import { predikat } from "@/data/pemdi";
 import { cn, fmtDec, fmtInt, fmtPct } from "@/lib/utils";
 import { Kosong } from "../bagian";
-import { type AspekTampil, type DasborData, type PerInd, pendek, pendekAspek, type Sort, tombol, WARNA } from "../jenis";
+import type { AspekTampil, DasborData, PerInd, Sort } from "../jenis";
+import { pendek, pendekAspek, tombol, WARNA } from "../tampil";
 
 export function TabIndikator({
   data,

@@ -48,7 +48,7 @@ Tidak relevan. AI Tubaba berada di balik gerbang yang sama dan tidak dapat dipak
 
 | Hal | Di mana |
 | --- | --- |
-| Halaman | `src/app/login/page.tsx` |
+| Halaman | `src/app/login/page.tsx` (rute), `src/features/masuk/halaman.tsx` (tampilan) |
 | API | `src/app/api/login/route.ts`, `src/app/api/logout/route.ts` |
 | Sesi | `src/lib/auth.ts` (cookie `pemdi_sesi` dan `pemdi_user`) |
 | Akun | `src/lib/users.ts` (`data/users.json`, scrypt) |
