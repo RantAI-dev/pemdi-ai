@@ -1,7 +1,7 @@
 import type * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { WARNA } from "./jenis";
+import { WARNA } from "./tampil";
 
 export const Judul = ({ children }: { children: React.ReactNode }) => <p className="font-medium text-foreground">{children}</p>;
 export const Baris = ({ k, v }: { k: string; v: React.ReactNode }) => (

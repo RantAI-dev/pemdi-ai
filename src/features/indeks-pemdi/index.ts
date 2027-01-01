@@ -1,2 +1,2 @@
-export { Dasbor, type DasborData, type Tab } from "./dasbor";
-export { KartuTemuan } from "./dasbor/kartu-temuan";
+export { Dasbor, type DasborData, type Tab } from "./halaman";
+export { KartuTemuan } from "./kartu-temuan";

@@ -24,6 +24,8 @@ PANRB 8/2026), Kinerja Makro, Capaian SPM, kesiapan OPD, dokumen bukti, dan tany
 Dependencies point down this list, never up.
 
 - `src/app/` — pages and `api/` route handlers. The only place that reads requests and cookies.
+- `src/features/` — one folder per feature; import it only through its `index.ts`. Never imports server
+  modules (`scripts/check-boundaries.ts`).
 - `src/components/` — React views and charts. Imports `src/lib/*-tampil.ts` and types only.
 - `src/lib/` — logic. `*-hitung.ts` are the official calculations (pure). `lakehouse.ts`, `llm.ts`
   and `store.ts` are the only modules that talk to the outside.
