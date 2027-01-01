@@ -30,7 +30,7 @@ export type Rekaman = {
 /** Nama variabel lingkungan dan nilainya. */
 export type Rahasia = [nama: string, nilai: string][];
 
-const ENV_RAHASIA = ["LAKEHOUSE_EMAIL", "LAKEHOUSE_PASSWORD", "LLM_KEY", "LLM_SESSION", "PEMDI_SESSION_SECRET"];
+const ENV_RAHASIA = ["LAKEHOUSE_EMAIL", "LAKEHOUSE_PASSWORD", "LAKEHOUSE_TENANT_ID", "LLM_KEY", "LLM_SESSION", "PEMDI_SESSION_SECRET"];
 const HEADER_RAHASIA = new Set(["cookie", "authorization", "x-opencode-session", "x-tenant"]);
 const KUNCI_RAHASIA = "email|password|passwd|sandi|secret|token|access_token|refresh_token|api_?key";
 const KUNCI = new RegExp(`^(?:${KUNCI_RAHASIA})$`, "i");
@@ -38,6 +38,8 @@ const KUNCI = new RegExp(`^(?:${KUNCI_RAHASIA})$`, "i");
 // Setiap penggantian idempoten: hasil redaksi yang diredaksi lagi tidak berubah (dipakai pemeriksa).
 const POLA: [RegExp, string][] = [
   [new RegExp(`("(?:${KUNCI_RAHASIA})"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)*"`, "gi"), `$1"${DIHILANGKAN}"`],
+  // Kutip ter-escape di teks yang bukan JSON utuh; JSON utuh ditangani `redaksiJson`.
+  [new RegExp(`(\\\\+"(?:${KUNCI_RAHASIA})\\\\+"\\s*:\\s*\\\\+")[\\s\\S]*?(?=\\\\+"\\s*(?:[,}\\]]|$))`, "gi"), `$1${DIHILANGKAN}`],
   [/lh_session=[^;,\s"'\\]*/g, `lh_session=${DIHILANGKAN}`],
   [/(bearer\s+)[^\s"'\\]+/gi, `$1${DIHILANGKAN}`],
   [/eyJ[\w-]+(?:\.[\w-]*)*/g, DIHILANGKAN],
@@ -59,7 +61,20 @@ function bentuk(nilai: string): string[] {
 export function redaksiTeks(teks: string, rahasia: Rahasia): string {
   const nilai = rahasia.flatMap(([, v]) => bentuk(v)).sort((a, b) => b.length - a.length);
   const tanpaNilai = nilai.reduce((t, v) => t.replaceAll(v, DIHILANGKAN), teks);
-  return POLA.reduce((t, [pola, ganti]) => t.replace(pola, ganti), tanpaNilai);
+  return POLA.reduce((t, [pola, ganti]) => t.replace(pola, ganti), redaksiJson(tanpaNilai, rahasia));
+}
+
+/** Rahasia di JSON yang tersimpan di dalam string JSON. Teks tanpa rahasia dikembalikan apa adanya. */
+function redaksiJson(teks: string, rahasia: Rahasia): string {
+  if (!/^\s*[{[]/.test(teks)) return teks;
+  let isi: unknown;
+  try {
+    isi = JSON.parse(teks);
+  } catch {
+    return teks;
+  }
+  const bersih = JSON.stringify(redaksiNilai(isi, rahasia));
+  return bersih === JSON.stringify(isi) ? teks : bersih;
 }
 
 /** Redaksi nilai JSON; sama dengan redaksi badan respons, supaya `keluar` cocok saat diputar ulang. */

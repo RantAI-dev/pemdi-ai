@@ -57,7 +57,8 @@ menyentuh lakehouse atau LLM produksi, dan tanpa satu pun kredensial masuk repo.
 - Redaksi, dijalankan saat menulis dan diperiksa saat membaca: header `cookie`, `authorization`,
   `x-opencode-session`, `x-tenant` diganti `"<dihilangkan>"`
   (nama cookie dan skema `Bearer` tetap, supaya adapter yang salah memilihnya ketahuan); nilai variabel lingkungan rahasia
-  (`LAKEHOUSE_PASSWORD`, `LLM_KEY`, `LLM_SESSION`, `PEMDI_SESSION_SECRET`) dan pola `lh_session=…`,
+  (`LAKEHOUSE_EMAIL`, `LAKEHOUSE_PASSWORD`, `LAKEHOUSE_TENANT_ID`, `LLM_KEY`, `LLM_SESSION`,
+  `PEMDI_SESSION_SECRET`), juga di JSON yang bersarang di dalam string, dan pola `lh_session=…`,
   `eyJ…` (JWT) diganti `<dihilangkan>`; `responseBody` > 64 KiB dipotong dengan penanda
   `"dipotong": true`. Skrip **menolak menulis** bila salah satu nilai rahasia muncul verbatim di
   keluarannya.

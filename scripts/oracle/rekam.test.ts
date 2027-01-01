@@ -56,6 +56,11 @@ test("serialkan menolak rahasia yang ter-escape, pola token, dan header mentah",
   expect(() => serialkan(dengan({ keluar: { a: 'x\\"y' } }), [["LLM_KEY", 'x"y']])).toThrow("nilai LLM_KEY");
   expect(() => serialkan(dengan({ keluar: { [jwt]: 1 } }), [])).toThrow("pola rahasia di nama kunci");
   expect(() => serialkan(dengan({ masuk: { fn: "query", args: ["lh_session=palsu"] } }), [])).toThrow("pola rahasia di rekaman.masuk");
+  // Bersarang: di badan JSON, dan di teks yang bukan JSON utuh (mis. baris log).
+  const dalam = JSON.stringify({ log: JSON.stringify({ password: "palsu" }) });
+  for (const teks of [dalam, `log: ${dalam}`]) {
+    expect(() => serialkan(dengan({ masuk: { fn: "query", args: [teks] } }), [])).toThrow("pola rahasia di rekaman.masuk");
+  }
 });
 
 test("menolak membaca rekaman yang belum diredaksi atau terpotong", async () => {
@@ -83,6 +88,8 @@ test("menolak membaca rekaman yang belum diredaksi atau terpotong", async () => 
 
 test("rekaman dari jaringan (stub 127.0.0.1) diredaksi, dan badan di atas 64 KiB dipotong", async () => {
   const sandi = 'sandi"palsu/stub';
+  // JSON di dalam string JSON, dua tingkat.
+  const bersarang = JSON.stringify({ log: JSON.stringify({ password: 'dalam"sekali\\', n: 1 }), api_key: "kunci-dalam" });
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
@@ -93,15 +100,15 @@ test("rekaman dari jaringan (stub 127.0.0.1) diredaksi, dan badan di atas 64 KiB
         headers.append("set-cookie", "lh_session=sesi-stub; HttpOnly");
         return new Response(JSON.stringify({ gema: await req.json() }), { headers });
       }
-      return Response.json({ columns: [], rows: [{ token: "token-stub", catatan: `kunci ${sandi}`, isi: "é".repeat(40_000) }], rowCount: 1, truncated: false });
+      return Response.json({ columns: [], rows: [{ token: "token-stub", catatan: `kunci ${sandi}`, penyewa: `milik ${req.headers.get("x-tenant")}`, bersarang, isi: "é".repeat(40_000) }], rowCount: 1, truncated: false });
     },
   });
   try {
     const out = join(tmp, "stub.json");
-    const env = { LAKEHOUSE_URL: `http://127.0.0.1:${server.port}/`, LAKEHOUSE_EMAIL: "stub@contoh.invalid", LAKEHOUSE_PASSWORD: sandi };
+    const env = { LAKEHOUSE_URL: `http://127.0.0.1:${server.port}/`, LAKEHOUSE_EMAIL: "stub@contoh.invalid", LAKEHOUSE_PASSWORD: sandi, LAKEHOUSE_TENANT_ID: "penyewa-stub" };
     expect(await jalan(["lakehouse", "query-ok", "--out", out], env)).toEqual({ kode: 0, stderr: "" });
     const teks = readFileSync(out, "utf8");
-    for (const bocor of ["stub@", "palsu/stub", "sesi-stub", "token-stub", "rahasia-lain", "acak"]) expect(teks).not.toContain(bocor);
+    for (const bocor of ["stub@", "palsu/stub", "sesi-stub", "token-stub", "rahasia-lain", "acak", "penyewa-stub", "dalam", "sekali"]) expect(teks).not.toContain(bocor);
     const r = JSON.parse(teks) as Rekaman;
     expect(r.sumber).toStartWith("lokal ");
     expect(r.upstream.map((p) => p.path)).toEqual(["/api/auth/login", "/api/query/run"]);
